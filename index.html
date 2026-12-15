@@ -4,6 +4,7 @@
     <!--
         GUIA RAPIDA PARA EDITAR:
         - Los datos iniciales del cumpleaños se cambian en el objeto eventData, en el script del final.
+        - Para guardar confirmaciones, configura RSVP_WEB_APP_URL con la URL desplegada de Code.gs.
         dateTime: '2026-12-24T21:00',
         placeName: 'Terraza Sky Lounge',
         address: 'Av. del Libertador 2480, Buenos Aires',
@@ -242,35 +243,28 @@
             </div>
         </section>
 
-        <!-- 4. Acciones Rápidas (Calendario y Compartir) -->
+        <!-- 4. Acción rápida: descarga un archivo .ics para importar el evento en un calendario. -->
         <section class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <button onclick="downloadICS()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl theme-btn-outline font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer">
                 <i data-lucide="calendar-plus" class="w-4 h-4"></i>
                 Agendar en mi Calendario (.ics)
             </button>
-            <a id="googleCalLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl theme-card hover:opacity-90 font-semibold text-sm flex items-center justify-center gap-2">
-                <i data-lucide="calendar" class="w-4 h-4 theme-accent-text"></i>
-                Google Calendar
-            </a>
-            <button type="button" onclick="openShareModal()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl theme-card hover:opacity-90 font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer">
-                <i data-lucide="share-2" class="w-4 h-4 theme-accent-text"></i>
-                Compartir
-            </button>
         </section>
 
-        <!-- 5. Formulario RSVP: por ahora la respuesta solo se muestra en pantalla; no se guarda ni se envía. -->
+        <!-- 5. Formulario RSVP: las respuestas se guardan mediante el endpoint de Google Apps Script configurado. -->
         <section id="rsvpSection" class="theme-card rounded-3xl p-6 sm:p-10 shadow-2xl">
             <div class="text-center max-w-lg mx-auto mb-8 space-y-2">
                 <span class="text-xs font-bold uppercase tracking-widest theme-accent-text">RSVP</span>
                 <h2 class="font-serif font-bold text-3xl sm:text-4xl">Confirma tu Asistencia</h2>
                 <p class="theme-secondary-text text-sm">Por favor confírmanos antes del evento para organizar todo a la perfección.</p>
+                <p class="theme-secondary-text text-xs">La organización solicita estos datos para planificar el evento.</p>
             </div>
 
             <!-- Formulario -->
             <form id="rsvpForm" onsubmit="handleRsvpSubmit(event)" class="space-y-5 max-w-xl mx-auto">
                 <div>
                     <label for="guestName" class="block text-sm font-medium mb-1.5">Tu Nombre y Apellido *</label>
-                    <input type="text" id="guestName" required placeholder="Ej. Martín Gómez" class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all">
+                    <input type="text" id="guestName" required maxlength="120" placeholder="Ej. Martín Gómez" class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all">
                 </div>
 
                 <!-- Selección Asistencia -->
@@ -309,26 +303,34 @@
                         </div>
                         <div>
                             <label for="dietary" class="block text-sm font-medium mb-1.5">Restricción alimentaria (Opcional)</label>
-                            <input type="text" id="dietary" placeholder="Ej. Vegetariano, Sin TACC..." class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none">
+                            <input type="text" id="dietary" maxlength="300" placeholder="Ej. Vegetariano, Sin TACC..." class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none">
                         </div>
                     </div>
 
                     <div>
                         <label for="songRequest" class="block text-sm font-medium mb-1.5">¿Qué canción no puede faltar? 🎵</label>
-                        <input type="text" id="songRequest" placeholder="Nombre de la canción o artista" class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none">
+                        <input type="text" id="songRequest" maxlength="200" placeholder="Nombre de la canción o artista" class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none">
                     </div>
                 </div>
 
                 <div>
                     <label for="guestMessage" class="block text-sm font-medium mb-1.5">Mensaje para el cumpleañero/a (Opcional)</label>
-                    <textarea id="guestMessage" rows="2" placeholder="¡Feliz cumple! Nos vemos pronto..." class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none"></textarea>
+                    <textarea id="guestMessage" rows="2" maxlength="1000" placeholder="¡Feliz cumple! Nos vemos pronto..." class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none"></textarea>
                 </div>
 
-                <button type="submit" class="w-full py-4 rounded-2xl theme-btn-primary font-bold text-base shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                <div class="hidden" aria-hidden="true">
+                    <label for="rsvpWebsite">No completar este campo</label>
+                    <input type="text" id="rsvpWebsite" tabindex="-1" autocomplete="off">
+                </div>
+
+                <button id="rsvpSubmitButton" type="submit" class="w-full py-4 rounded-2xl theme-btn-primary font-bold text-base shadow-lg flex items-center justify-center gap-2 cursor-pointer">
                     <i data-lucide="send" class="w-4 h-4"></i>
-                    Enviar Confirmación
+                    <span id="rsvpSubmitText">Enviar Confirmación</span>
                 </button>
+                <p id="rsvpSubmitError" class="hidden text-center text-sm text-rose-400" role="alert"></p>
             </form>
+
+            <iframe id="rsvpResponseFrame" name="rsvpResponseFrame" title="Envío de confirmación" class="hidden" aria-hidden="true"></iframe>
 
             <!-- Confirmación Visual Post-Envío -->
             <div id="rsvpSuccess" class="hidden text-center py-8 px-4 space-y-4 max-w-md mx-auto">
@@ -354,55 +356,6 @@
         </footer>
     </main>
 
-    <!-- Modal de Compartir Invitación (Con respaldo visual y WhatsApp) -->
-    <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm transition-opacity">
-        <div class="w-full max-w-md rounded-3xl bg-stone-900 text-stone-100 border border-stone-700 p-6 shadow-2xl space-y-5 relative animate-fade-in">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-                        <i data-lucide="share-2" class="w-5 h-5"></i>
-                    </div>
-                    <h3 class="font-serif font-bold text-xl">Compartir Invitación</h3>
-                </div>
-                <button type="button" onclick="closeShareModal()" class="p-2 rounded-xl hover:bg-stone-800 text-stone-400 hover:text-white transition-colors cursor-pointer" aria-label="Cerrar modal">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <p class="text-sm text-stone-300 leading-relaxed">
-                Envía este enlace personalizado a tus invitados para que vean todos los detalles y confirmen su asistencia:
-            </p>
-
-            <!-- Caja de URL con botón de copiado rápido -->
-            <div class="space-y-2">
-                <label for="modalShareUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-stone-400">Enlace de la invitación</label>
-                <div class="flex items-center gap-2">
-                    <input type="text" id="modalShareUrlInput" readonly onclick="this.select()" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-stone-200 focus:outline-none focus:border-amber-400 select-all">
-                    <button type="button" id="modalCopyBtn" onclick="copyFromModal()" class="px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-colors cursor-pointer shrink-0">
-                        <i data-lucide="copy" class="w-4 h-4"></i>
-                        <span>Copiar</span>
-                    </button>
-                </div>
-                <p id="modalCopyStatus" class="text-xs text-emerald-400 font-medium hidden flex items-center gap-1 pt-1">
-                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                    <span>¡Enlace copiado al portapapeles!</span>
-                </p>
-            </div>
-
-            <!-- Botón Directo WhatsApp y Compartir Nativo -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                <a id="whatsappShareBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors">
-                    <i data-lucide="message-circle" class="w-4 h-4"></i>
-                    WhatsApp
-                </a>
-                <button type="button" onclick="triggerNativeShare()" class="py-3 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer">
-                    <i data-lucide="external-link" class="w-4 h-4"></i>
-                    Más opciones
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- Notificación Toast Flotante -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-stone-900 text-white border border-stone-700 shadow-2xl text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300">
         <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
@@ -410,6 +363,9 @@
     </div>
 
     <script>
+        // Pega aquí la URL terminada en /exec de la aplicación web de Google Apps Script.
+        const RSVP_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyUts8KOO-XMdFrLoIV62R2ctEyLRL4Yy7Hrm0xfmto_rcTEc9afPmfeLer21Tr38w-/exec';
+
         // --- 1. CONFIGURACIÓN DE TEMAS ---
         // Colores para cada apariencia. Cambia eventData.theme para elegir uno de estos temas.
         const themes = {
@@ -519,7 +475,7 @@
 
         }
 
-        // Refleja eventData en la invitación, y actualiza sus enlaces a calendario y para compartir.
+        // Refleja eventData en la invitación y actualiza los detalles del evento.
         function renderInvitation() {
             document.getElementById('displayTag').textContent = eventData.tag;
             document.getElementById('displayName').textContent = eventData.name;
@@ -562,10 +518,6 @@
 
             // Dress code
             document.getElementById('displayDressCode').textContent = eventData.dressCode;
-
-            // Actualizar enlace Google Calendar y URLs de compartir
-            updateGoogleCalendarLink();
-            syncShareInputs();
         }
 
         // --- 5. CUENTA REGRESIVA ---
@@ -606,166 +558,10 @@
             countdownInterval = setInterval(updateTimer, 1000);
         }
 
-        // --- 6. COMPARTIR ---
-        // Crea un enlace que contiene los datos actuales para que otra persona vea esta versión.
-        function generateShareUrl() {
-            const encoded = btoa(encodeURIComponent(JSON.stringify(eventData)));
-            let baseUrl = window.location.href.split('?')[0].split('#')[0];
-            // Limpiar posibles artefactos de previsualización blob/srcdoc si existen
-            if (baseUrl.startsWith('blob:')) {
-                baseUrl = baseUrl.replace(/^blob:/, '');
-            }
-            if (!baseUrl || baseUrl === 'about:srcdoc' || baseUrl === 'about:blank') {
-                baseUrl = 'https://invitacion-cumpleanos.app/';
-            }
-            try {
-                const url = new URL(baseUrl);
-                url.searchParams.set('d', encoded);
-                return url.toString();
-            } catch (e) {
-                return `${baseUrl}?d=${encoded}`;
-            }
-        }
-
-        // Actualiza el enlace del modal y prepara el mensaje/enlace de WhatsApp.
-        function syncShareInputs() {
-            const shareUrl = generateShareUrl();
-            const modalInput = document.getElementById('modalShareUrlInput');
-            const waBtn = document.getElementById('whatsappShareBtn');
-
-            if (modalInput) modalInput.value = shareUrl;
-            if (waBtn) {
-                const waText = encodeURIComponent(`🎉 ¡Estás invitado al cumpleaños de ${eventData.name}! Mira todos los detalles y confirma tu asistencia aquí:\n${shareUrl}`);
-                waBtn.href = `https://wa.me/?text=${waText}`;
-            }
-        }
-
-        // Intenta copiar usando el portapapeles moderno; si no está disponible, usa un método alternativo.
-        async function copyTextBulletproof(text, inputToSelect = null) {
-            let copied = false;
-
-            // 1. Intentar API moderna navigator.clipboard primero
-            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                try {
-                    await navigator.clipboard.writeText(text);
-                    copied = true;
-                } catch (err) {
-                    // Ignorar error de Permissions Policy en iframes y pasar al fallback
-                    copied = false;
-                }
-            }
-
-            // 2. Fallback con textarea temporal fuera de pantalla + execCommand('copy')
-            if (!copied) {
-                const textarea = document.createElement('textarea');
-                textarea.value = text;
-                textarea.setAttribute('readonly', '');
-                textarea.style.position = 'fixed';
-                textarea.style.top = '0';
-                textarea.style.left = '-9999px';
-                textarea.style.opacity = '0';
-                document.body.appendChild(textarea);
-
-                textarea.focus();
-                textarea.select();
-                textarea.setSelectionRange(0, 99999);
-
-                try {
-                    copied = document.execCommand('copy');
-                } catch (err) {
-                    copied = false;
-                }
-                document.body.removeChild(textarea);
-            }
-
-            // 3. Seleccionar el input visible si existe para facilitar Ctrl+C manual si todo falla
-            if (inputToSelect) {
-                inputToSelect.focus();
-                inputToSelect.select();
-                inputToSelect.setSelectionRange(0, 99999);
-            }
-
-            if (copied) {
-                showToast('¡Enlace copiado al portapapeles!');
-            } else {
-                showToast('Enlace seleccionado: presiona Ctrl+C o usa WhatsApp');
-            }
-            return copied;
-        }
-
-        // Abre la ventana para compartir y prueba copiar el enlace automáticamente.
-        async function openShareModal() {
-            syncShareInputs();
-            const modal = document.getElementById('shareModal');
-            const modalInput = document.getElementById('modalShareUrlInput');
-            const statusEl = document.getElementById('modalCopyStatus');
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            // Copiar automáticamente al abrir el modal y mostrar confirmación
-            const ok = await copyTextBulletproof(modalInput.value, modalInput);
-            if (statusEl) {
-                statusEl.classList.toggle('hidden', !ok);
-            }
-        }
-
-        // Cierra la ventana para compartir.
-        function closeShareModal() {
-            const modal = document.getElementById('shareModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        // Copia el enlace desde la ventana para compartir y actualiza su aviso de estado.
-        async function copyFromModal() {
-            const modalInput = document.getElementById('modalShareUrlInput');
-            const statusEl = document.getElementById('modalCopyStatus');
-            const ok = await copyTextBulletproof(modalInput.value, modalInput);
-            if (statusEl && ok) {
-                statusEl.classList.remove('hidden');
-            }
-        }
-
-        // Usa el menú para compartir del dispositivo cuando existe; si no, copia el enlace.
-        async function triggerNativeShare() {
-            const shareUrl = generateShareUrl();
-            const shareData = {
-                title: `Cumpleaños de ${eventData.name}`,
-                text: `¡Estás invitado al cumpleaños de ${eventData.name}! Mira todos los detalles aquí:`,
-                url: shareUrl
-            };
-
-            if (navigator.share) {
-                try {
-                    await navigator.share(shareData);
-                    return;
-                } catch (err) {
-                    // Si el usuario cancela o el iframe bloquea navigator.share, copiar enlace
-                }
-            }
-            await copyFromModal();
-        }
-
-        // --- 7. CALENDARIO (.ICS & GOOGLE CALENDAR) ---
+        // --- 6. CALENDARIO (.ICS) ---
         // Convierte una fecha al formato UTC que esperan los archivos y enlaces de calendario.
         function formatICSDate(date) {
             return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-        }
-
-        // Actualiza el enlace de Google Calendar; la duración predeterminada del evento es de 4 horas.
-        function updateGoogleCalendarLink() {
-            const start = new Date(eventData.dateTime);
-            if (isNaN(start.getTime())) return;
-            const end = new Date(start.getTime() + 4 * 60 * 60 * 1000); // +4 horas por defecto
-
-            const title = encodeURIComponent(`Cumpleaños de ${eventData.name}`);
-            const details = encodeURIComponent(`${eventData.message}\nDress Code: ${eventData.dressCode}`);
-            const location = encodeURIComponent(`${eventData.placeName}, ${eventData.address}`);
-            const dates = `${formatICSDate(start)}/${formatICSDate(end)}`;
-
-            const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
-            document.getElementById('googleCalLink').href = url;
         }
 
         // Genera y descarga un archivo .ics para importar el evento en una aplicación de calendario.
@@ -798,7 +594,7 @@
             showToast('Archivo de calendario descargado');
         }
 
-        // --- 8. FORMULARIO RSVP ---
+        // --- 7. FORMULARIO RSVP ---
         // Oculta o muestra los campos adicionales según si la persona asistirá.
         function toggleGuestsField(isAttending) {
             const details = document.getElementById('attendingDetails');
@@ -809,54 +605,179 @@
             }
         }
 
-        // Muestra un resumen de la respuesta en la página. No envía ni almacena estos datos.
+        // Envía la respuesta al endpoint de Apps Script y solo confirma cuando este responde que la guardó.
         function handleRsvpSubmit(e) {
             e.preventDefault();
             const name = document.getElementById('guestName').value.trim();
             const attendance = document.querySelector('input[name="attendance"]:checked').value;
-            const count = document.getElementById('guestCount').value;
-            const dietary = document.getElementById('dietary').value.trim();
-            const song = document.getElementById('songRequest').value.trim();
-            const msg = document.getElementById('guestMessage').value.trim();
+            const data = {
+                guestName: name,
+                attendance: attendance,
+                guestCount: attendance === 'yes' ? document.getElementById('guestCount').value : '',
+                dietary: attendance === 'yes' ? document.getElementById('dietary').value.trim() : '',
+                songRequest: attendance === 'yes' ? document.getElementById('songRequest').value.trim() : '',
+                guestMessage: document.getElementById('guestMessage').value.trim(),
+                website: document.getElementById('rsvpWebsite').value
+            };
+            const errorEl = document.getElementById('rsvpSubmitError');
+            const submitButton = document.getElementById('rsvpSubmitButton');
 
+            errorEl.classList.add('hidden');
+            if (!RSVP_WEB_APP_URL.trim()) {
+                showRsvpSubmitError('La recepción de respuestas aún no está configurada. No se envió tu confirmación.');
+                return;
+            }
+
+            let endpoint;
+            try {
+                endpoint = new URL(RSVP_WEB_APP_URL);
+                if (
+                    endpoint.protocol !== 'https:' ||
+                    endpoint.hostname !== 'script.google.com' ||
+                    !/^\/macros\/s\/[^/]+\/exec$/.test(endpoint.pathname)
+                ) {
+                    throw new Error('URL de Apps Script inválida.');
+                }
+            } catch (error) {
+                showRsvpSubmitError('La URL de recepción no es válida. Por favor, avisa a la organización.');
+                return;
+            }
+
+            const requestId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            const postForm = document.createElement('form');
+            postForm.method = 'POST';
+            postForm.action = endpoint.toString();
+            postForm.target = 'rsvpResponseFrame';
+            postForm.acceptCharset = 'UTF-8';
+
+            Object.keys(data).concat('requestId').forEach(key => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = key;
+                input.value = key === 'requestId' ? requestId : data[key];
+                postForm.appendChild(input);
+            });
+
+            document.body.appendChild(postForm);
+            submitButton.disabled = true;
+            submitButton.setAttribute('aria-busy', 'true');
+            submitButton.classList.add('opacity-60', 'cursor-wait');
+            document.getElementById('rsvpSubmitText').textContent = 'Enviando...';
+
+            let timeoutId;
+            const finishSubmission = response => {
+                window.removeEventListener('message', handleResponse);
+                window.clearTimeout(timeoutId);
+                postForm.remove();
+                submitButton.disabled = false;
+                submitButton.removeAttribute('aria-busy');
+                submitButton.classList.remove('opacity-60', 'cursor-wait');
+                document.getElementById('rsvpSubmitText').textContent = 'Enviar Confirmación';
+
+                if (response.ok) {
+                    showRsvpSuccess(data);
+                } else {
+                    showRsvpSubmitError(response.message || 'No se pudo guardar la respuesta. Por favor, intenta nuevamente.');
+                }
+            };
+
+            const handleResponse = messageEvent => {
+                const response = messageEvent.data;
+                let responseHost;
+                try {
+                    responseHost = new URL(messageEvent.origin).hostname;
+                } catch (error) {
+                    return;
+                }
+                if (
+                    (
+                        responseHost !== 'script.google.com' &&
+                        responseHost !== 'script.googleusercontent.com' &&
+                        !responseHost.endsWith('.script.googleusercontent.com')
+                    ) ||
+                    !response ||
+                    response.type !== 'rsvp-response' ||
+                    response.requestId !== requestId ||
+                    typeof response.ok !== 'boolean'
+                ) {
+                    return;
+                }
+                finishSubmission(response);
+            };
+
+            window.addEventListener('message', handleResponse);
+            timeoutId = window.setTimeout(() => {
+                finishSubmission({
+                    ok: false,
+                    message: 'No llegó una confirmación del servicio. Puede que la respuesta se haya guardado; consulta a la organización antes de volver a enviarla.'
+                });
+            }, 30000);
+
+            try {
+                postForm.submit();
+            } catch (error) {
+                finishSubmission({
+                    ok: false,
+                    message: 'No se pudo conectar con el servicio. Por favor, intenta nuevamente.'
+                });
+            }
+        }
+
+        function showRsvpSuccess(data) {
             const form = document.getElementById('rsvpForm');
             const successBox = document.getElementById('rsvpSuccess');
             const summaryCard = document.getElementById('successSummaryCard');
+            const msg = data.guestMessage;
 
             form.classList.add('hidden');
             successBox.classList.remove('hidden');
 
-            if (attendance === 'yes') {
-                document.getElementById('successTitle').textContent = `¡Qué alegría, ${name}!`;
+            if (data.attendance === 'yes') {
+                document.getElementById('successTitle').textContent = `¡Qué alegría, ${data.guestName}!`;
                 document.getElementById('successBody').textContent = `Tu asistencia está confirmada para el cumpleaños de ${eventData.name}. ¡Prepárate para pasarla increíble!`;
+            } else {
+                document.getElementById('successTitle').textContent = `Gracias por avisar, ${data.guestName}`;
+                document.getElementById('successBody').textContent = 'Lamentamos que no puedas acompañarnos esta vez, ¡pero seguro brindaremos por ti!';
+            }
 
-                let summaryHtml = `<p><strong>Asistentes:</strong> ${count} ${count === '1' ? 'persona' : 'personas'}</p>`;
-                if (dietary) summaryHtml += `<p><strong>Alimentación:</strong> ${dietary}</p>`;
-                if (song) summaryHtml += `<p><strong>Canción sugerida:</strong> 🎵 ${song}</p>`;
-                if (msg) summaryHtml += `<p><strong>Tu mensaje:</strong> "${msg}"</p>`;
-                summaryCard.innerHTML = summaryHtml;
-                summaryCard.classList.remove('hidden');
+            summaryCard.replaceChildren();
+            const addSummaryItem = (label, value) => {
+                if (!value) return;
+                const item = document.createElement('p');
+                const title = document.createElement('strong');
+                title.textContent = `${label}:`;
+                item.appendChild(title);
+                item.appendChild(document.createTextNode(` ${value}`));
+                summaryCard.appendChild(item);
+            };
 
+            if (data.attendance === 'yes') {
+                addSummaryItem('Asistentes', `${data.guestCount} ${data.guestCount === '1' ? 'persona' : 'personas'}`);
+                addSummaryItem('Alimentación', data.dietary);
+                addSummaryItem('Canción sugerida', data.songRequest ? `🎵 ${data.songRequest}` : '');
+                addSummaryItem('Tu mensaje', msg ? `"${msg}"` : '');
                 triggerConfetti(1);
             } else {
-                document.getElementById('successTitle').textContent = `Gracias por avisar, ${name}`;
-                document.getElementById('successBody').textContent = `Lamentamos que no puedas acompañarnos esta vez, ¡pero seguro brindaremos por ti!`;
-                if (msg) {
-                    summaryCard.innerHTML = `<p><strong>Tu mensaje enviado:</strong> "${msg}"</p>`;
-                    summaryCard.classList.remove('hidden');
-                } else {
-                    summaryCard.classList.add('hidden');
-                }
+                addSummaryItem('Tu mensaje enviado', msg ? `"${msg}"` : '');
             }
+
+            summaryCard.classList.toggle('hidden', summaryCard.childElementCount === 0);
+        }
+
+        function showRsvpSubmitError(message) {
+            const errorEl = document.getElementById('rsvpSubmitError');
+            errorEl.textContent = message;
+            errorEl.classList.remove('hidden');
         }
 
         // Vuelve a mostrar el formulario para que el invitado pueda cambiar su respuesta.
         function resetRsvp() {
             document.getElementById('rsvpSuccess').classList.add('hidden');
+            document.getElementById('rsvpSubmitError').classList.add('hidden');
             document.getElementById('rsvpForm').classList.remove('hidden');
         }
 
-        // --- 9. UTILIDADES VISUALES (Confeti & Toast) ---
+        // --- 8. UTILIDADES VISUALES (Confeti & Toast) ---
         // Lanza confeti con los colores del tema actual; intensity controla la cantidad de partículas.
         function triggerConfetti(intensity = 0.7) {
             if (typeof confetti !== 'function') return;
