@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invitación de Cumpleaños</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display (Elegante) & Plus Jakarta Sans (Moderna) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Variables dinámicas para los temas */
+        :root {
+            --bg-main: #0c0a09;
+            --bg-card: rgba(28, 25, 23, 0.75);
+            --bg-card-solid: #1c1917;
+            --text-primary: #fafaf9;
+            --text-secondary: #a8a29e;
+            --accent: #eab308;
+            --accent-hover: #ca8a04;
+            --accent-text: #0c0a09;
+            --border-color: rgba(234, 179, 8, 0.25);
+            --glow-color: rgba(234, 179, 8, 0.15);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            transition: background-color 0.4s ease, color 0.4s ease;
+            overflow-x: hidden;
+        }
+
+        .theme-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+        }
+
+        .theme-btn-primary {
+            background-color: var(--accent);
+            color: var(--accent-text);
+            transition: all 0.3s ease;
+        }
+
+        .theme-btn-primary:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px var(--glow-color);
+        }
+
+        .theme-btn-outline {
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .theme-btn-outline:hover {
+            background-color: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .theme-accent-text {
+            color: var(--accent);
+        }
+
+        .theme-secondary-text {
+            color: var(--text-secondary);
+        }
+
+        .theme-border {
+            border-color: var(--border-color);
+        }
+
+        /* Animación flotante sutil */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 5s ease-in-out infinite;
+        }
+
+        /* Gradiente ambiental de fondo */
+        .ambient-glow {
+            background: radial-gradient(circle at 50% 0%, var(--glow-color) 0%, transparent 70%);
+        }
+
+        /* Personalización de scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen relative selection:bg-amber-500/30">
+
+    <!-- Fondo ambiental animado -->
+    <div class="fixed inset-0 ambient-glow pointer-events-none z-0"></div>
+
+    <!-- Barra Superior Flotante (Controles rápidos) -->
+    <nav class="fixed top-4 right-4 z-40 flex items-center gap-2">
+        <button onclick="triggerConfetti()" title="Lanzar Confeti" class="theme-card p-3 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center justify-center cursor-pointer" aria-label="Lanzar confeti">
+            <i data-lucide="sparkles" class="w-5 h-5 theme-accent-text"></i>
+        </button>
+        <button id="toggleEditorBtn" onclick="toggleEditor()" class="theme-card px-4 py-2.5 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center gap-2 text-sm font-semibold cursor-pointer">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 theme-accent-text"></i>
+            <span id="toggleEditorText">Personalizar</span>
+        </button>
+    </nav>
+
+    <!-- Panel Lateral de Edición (Drawer) -->
+    <aside id="editorPanel" class="fixed inset-y-0 right-0 w-full sm:w-96 bg-stone-900/95 text-stone-100 backdrop-blur-xl border-l border-stone-800 z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col shadow-2xl">
+        <div class="p-5 border-b border-stone-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i data-lucide="wand-2" class="w-5 h-5 text-amber-400"></i>
+                <h2 class="font-bold text-lg">Personalizar Invitación</h2>
+            </div>
+            <button onclick="toggleEditor()" class="p-2 rounded-lg hover:bg-stone-800 text-stone-400 hover:text-white transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto flex-1 space-y-5 text-sm">
+            <!-- Selector de Tema -->
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">Tema Visual</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="setTheme('gold')" id="themeBtn-gold" class="p-2.5 rounded-xl border border-amber-500/50 bg-stone-950 text-amber-400 font-medium text-xs flex flex-col items-center gap-1 transition-all">
+                        <span class="w-4 h-4 rounded-full bg-amber-400 block"></span>
+                        Dorado Gala
+                    </button>
+                    <button type="button" onclick="setTheme('pastel')" id="themeBtn-pastel" class="p-2.5 rounded-xl border border-stone-700 bg-rose-50 text-rose-600 font-medium text-xs flex flex-col items-center gap-1 transition-all">
+                        <span class="w-4 h-4 rounded-full bg-rose-400 block"></span>
+                        Pastel Chic
+                    </button>
+                    <button type="button" onclick="setTheme('neon')" id="themeBtn-neon" class="p-2.5 rounded-xl border border-stone-700 bg-indigo-950 text-fuchsia-400 font-medium text-xs flex flex-col items-center gap-1 transition-all">
+                        <span class="w-4 h-4 rounded-full bg-fuchsia-500 block"></span>
+                        Neón Fiesta
+                    </button>
+                </div>
+            </div>
+
+            <!-- Datos del Cumpleañero/a -->
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-stone-300 font-medium mb-1">Nombre del Cumpleañero/a</label>
+                    <input type="text" id="inputName" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Ej. Valentina">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-stone-300 font-medium mb-1">Edad (Opcional)</label>
+                        <input type="text" id="inputAge" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Ej. 30">
+                    </div>
+                    <div>
+                        <label class="block text-stone-300 font-medium mb-1">Etiqueta Superior</label>
+                        <input type="text" id="inputTag" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Ej. ¡Estás Invitado!">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mensaje -->
+            <div>
+                <label class="block text-stone-300 font-medium mb-1">Mensaje de Bienvenida</label>
+                <textarea id="inputMessage" rows="3" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-amber-400" placeholder="Escribe un mensaje cálido para tus invitados..."></textarea>
+            </div>
+
+            <!-- Fecha y Hora -->
+            <div>
+                <label class="block text-stone-300 font-medium mb-1">Fecha y Hora del Evento</label>
+                <input type="datetime-local" id="inputDateTime" onchange="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400">
+            </div>
+
+            <!-- Ubicación -->
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-stone-300 font-medium mb-1">Nombre del Lugar</label>
+                    <input type="text" id="inputPlaceName" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Ej. Terraza El Mirador">
+                </div>
+                <div>
+                    <label class="block text-stone-300 font-medium mb-1">Dirección Exacta</label>
+                    <input type="text" id="inputAddress" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Ej. Av. Libertador 1450">
+                </div>
+                <div>
+                    <label class="block text-stone-300 font-medium mb-1">Enlace Google Maps (Opcional)</label>
+                    <input type="url" id="inputMapUrl" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Se genera automático si está vacío">
+                </div>
+            </div>
+
+            <!-- Dress Code -->
+            <div>
+                <label class="block text-stone-300 font-medium mb-1">Código de Vestimenta</label>
+                <input type="text" id="inputDressCode" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Ej. Elegante Sport">
+            </div>
+        </div>
+
+        <!-- Pie del Editor -->
+        <div class="p-4 border-t border-stone-800 bg-stone-950/50 space-y-2.5">
+            <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-1">Enlace Directo de tu Invitación</label>
+                <div class="flex items-center gap-1.5">
+                    <input type="text" id="drawerShareUrlInput" readonly onclick="this.select()" class="w-full bg-stone-900 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-300 focus:outline-none focus:border-amber-400 select-all">
+                    <button type="button" onclick="copyShareableLink()" title="Copiar enlace" class="p-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-400 transition-colors cursor-pointer shrink-0">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="button" onclick="openShareModal()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                <i data-lucide="share-2" class="w-4 h-4"></i>
+                Compartir / Copiar Enlace
+            </button>
+            <button type="button" onclick="toggleEditor()" class="w-full py-2 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 font-medium text-xs transition-colors cursor-pointer">
+                Ocultar Panel y Vista Previa
+            </button>
+        </div>
+    </aside>
+
+    <!-- Contenido Principal de la Invitación -->
+    <main class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-24 space-y-12">
+
+        <!-- 1. Hero Section / Portada -->
+        <header class="text-center space-y-6 pt-6">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full theme-card text-xs sm:text-sm font-semibold tracking-widest uppercase theme-accent-text animate-float">
+                <i data-lucide="party-popper" class="w-4 h-4"></i>
+                <span id="displayTag">¡Estás Invitado a Celebrar!</span>
+            </div>
+
+            <div class="space-y-2">
+                <p class="theme-secondary-text font-serif italic text-xl sm:text-2xl">El cumpleaños de</p>
+                <h1 id="displayName" class="font-serif font-extrabold text-5xl sm:text-7xl tracking-tight leading-tight">
+                    Valentina
+                </h1>
+                <div id="ageBadgeContainer" class="pt-2">
+                    <span class="inline-block px-5 py-1 rounded-full theme-btn-primary font-serif font-bold text-lg sm:text-xl shadow-md">
+                        Edición #<span id="displayAge">30</span>
+                    </span>
+                </div>
+            </div>
+
+            <p id="displayMessage" class="max-w-xl mx-auto theme-secondary-text text-base sm:text-lg leading-relaxed px-2">
+                Hay momentos en la vida que merecen ser celebrados a lo grande, y no sería lo mismo sin ti. Ven a brindar, bailar y compartir una noche inolvidable.
+            </p>
+        </header>
+
+        <!-- 2. Cuenta Regresiva en Tiempo Real -->
+        <section aria-label="Cuenta regresiva" class="theme-card rounded-3xl p-6 sm:p-8 shadow-xl">
+            <div class="text-center mb-5">
+                <h2 class="text-xs font-bold uppercase tracking-widest theme-secondary-text">Falta muy poco para brindar</h2>
+            </div>
+            <div id="countdownGrid" class="grid grid-cols-4 gap-2 sm:gap-4 text-center">
+                <div class="p-3 sm:p-4 rounded-2xl bg-black/20 border theme-border">
+                    <span id="cd-days" class="block font-serif font-bold text-3xl sm:text-5xl theme-accent-text">00</span>
+                    <span class="text-[11px] sm:text-xs uppercase tracking-wider theme-secondary-text mt-1 block">Días</span>
+                </div>
+                <div class="p-3 sm:p-4 rounded-2xl bg-black/20 border theme-border">
+                    <span id="cd-hours" class="block font-serif font-bold text-3xl sm:text-5xl theme-accent-text">00</span>
+                    <span class="text-[11px] sm:text-xs uppercase tracking-wider theme-secondary-text mt-1 block">Horas</span>
+                </div>
+                <div class="p-3 sm:p-4 rounded-2xl bg-black/20 border theme-border">
+                    <span id="cd-minutes" class="block font-serif font-bold text-3xl sm:text-5xl theme-accent-text">00</span>
+                    <span class="text-[11px] sm:text-xs uppercase tracking-wider theme-secondary-text mt-1 block">Min</span>
+                </div>
+                <div class="p-3 sm:p-4 rounded-2xl bg-black/20 border theme-border">
+                    <span id="cd-seconds" class="block font-serif font-bold text-3xl sm:text-5xl theme-accent-text">00</span>
+                    <span class="text-[11px] sm:text-xs uppercase tracking-wider theme-secondary-text mt-1 block">Seg</span>
+                </div>
+            </div>
+            <div id="eventStartedBanner" class="hidden text-center py-4">
+                <p class="font-serif text-2xl sm:text-3xl font-bold theme-accent-text">¡Hoy es el gran día! ¡A celebrar!</p>
+            </div>
+        </section>
+
+        <!-- 3. Detalles del Evento -->
+        <section aria-label="Detalles del evento" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <!-- Fecha y Hora -->
+            <div class="theme-card rounded-3xl p-6 flex flex-col items-center text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-black/20 border theme-border flex items-center justify-center theme-accent-text">
+                    <i data-lucide="calendar-heart" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-serif font-bold text-xl">Cuándo</h3>
+                <div class="space-y-1">
+                    <p id="displayDate" class="font-semibold text-base">Sábado, 15 de Agosto</p>
+                    <p id="displayTime" class="theme-secondary-text text-sm">21:00 hs</p>
+                </div>
+            </div>
+
+            <!-- Ubicación -->
+            <div class="theme-card rounded-3xl p-6 flex flex-col items-center text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-black/20 border theme-border flex items-center justify-center theme-accent-text">
+                    <i data-lucide="map-pin" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-serif font-bold text-xl">Dónde</h3>
+                <div class="space-y-1">
+                    <p id="displayPlaceName" class="font-semibold text-base">Terraza Sky Lounge</p>
+                    <p id="displayAddress" class="theme-secondary-text text-sm">Av. del Libertador 2480</p>
+                </div>
+                <a id="displayMapLink" href="https://maps.google.com" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider theme-accent-text hover:underline pt-1">
+                    <span>Cómo llegar</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>
+
+            <!-- Dress Code -->
+            <div class="theme-card rounded-3xl p-6 flex flex-col items-center text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-black/20 border theme-border flex items-center justify-center theme-accent-text">
+                    <i data-lucide="shirt" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-serif font-bold text-xl">Dress Code</h3>
+                <div class="space-y-1">
+                    <p id="displayDressCode" class="font-semibold text-base">Elegante Sport</p>
+                    <p class="theme-secondary-text text-sm">¡Ven cómodo para bailar!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Acciones Rápidas (Calendario y Compartir) -->
+        <section class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+            <button onclick="downloadICS()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl theme-btn-outline font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                Agendar en mi Calendario (.ics)
+            </button>
+            <a id="googleCalLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl theme-card hover:opacity-90 font-semibold text-sm flex items-center justify-center gap-2">
+                <i data-lucide="calendar" class="w-4 h-4 theme-accent-text"></i>
+                Google Calendar
+            </a>
+            <button type="button" onclick="openShareModal()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl theme-card hover:opacity-90 font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="share-2" class="w-4 h-4 theme-accent-text"></i>
+                Compartir
+            </button>
+        </section>
+
+        <!-- 5. Formulario Interactivo de Confirmación (RSVP) -->
+        <section id="rsvpSection" class="theme-card rounded-3xl p-6 sm:p-10 shadow-2xl">
+            <div class="text-center max-w-lg mx-auto mb-8 space-y-2">
+                <span class="text-xs font-bold uppercase tracking-widest theme-accent-text">RSVP</span>
+                <h2 class="font-serif font-bold text-3xl sm:text-4xl">Confirma tu Asistencia</h2>
+                <p class="theme-secondary-text text-sm">Por favor confírmanos antes del evento para organizar todo a la perfección.</p>
+            </div>
+
+            <!-- Formulario -->
+            <form id="rsvpForm" onsubmit="handleRsvpSubmit(event)" class="space-y-5 max-w-xl mx-auto">
+                <div>
+                    <label for="guestName" class="block text-sm font-medium mb-1.5">Tu Nombre y Apellido *</label>
+                    <input type="text" id="guestName" required placeholder="Ej. Martín Gómez" class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all">
+                </div>
+
+                <!-- Selección Asistencia -->
+                <div>
+                    <label class="block text-sm font-medium mb-2">¿Podrás acompañarnos? *</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="attendance" value="yes" checked onchange="toggleGuestsField(true)" class="peer sr-only">
+                            <div class="p-3.5 rounded-2xl border theme-border bg-black/15 peer-checked:border-amber-400 peer-checked:bg-amber-400/15 flex items-center justify-center gap-2 font-semibold text-sm transition-all">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 theme-accent-text"></i>
+                                ¡Sí, allí estaré!
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="attendance" value="no" onchange="toggleGuestsField(false)" class="peer sr-only">
+                            <div class="p-3.5 rounded-2xl border theme-border bg-black/15 peer-checked:border-stone-400 peer-checked:bg-stone-500/20 flex items-center justify-center gap-2 font-semibold text-sm transition-all">
+                                <i data-lucide="x-circle" class="w-4 h-4 theme-secondary-text"></i>
+                                No podré asistir
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Campos condicionales si asiste -->
+                <div id="attendingDetails" class="space-y-5 transition-all">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="guestCount" class="block text-sm font-medium mb-1.5">Cantidad de personas (incluyéndote)</label>
+                            <select id="guestCount" class="w-full rounded-2xl px-4 py-3 bg-black/30 border theme-border focus:outline-none">
+                                <option value="1">1 persona (Solo yo)</option>
+                                <option value="2">2 personas</option>
+                                <option value="3">3 personas</option>
+                                <option value="4">4 personas</option>
+                                <option value="5">5 personas</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="dietary" class="block text-sm font-medium mb-1.5">Restricción alimentaria (Opcional)</label>
+                            <input type="text" id="dietary" placeholder="Ej. Vegetariano, Sin TACC..." class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="songRequest" class="block text-sm font-medium mb-1.5">¿Qué canción no puede faltar? 🎵</label>
+                        <input type="text" id="songRequest" placeholder="Nombre de la canción o artista" class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="guestMessage" class="block text-sm font-medium mb-1.5">Mensaje para el cumpleañero/a (Opcional)</label>
+                    <textarea id="guestMessage" rows="2" placeholder="¡Feliz cumple! Nos vemos pronto..." class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-4 rounded-2xl theme-btn-primary font-bold text-base shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    Enviar Confirmación
+                </button>
+            </form>
+
+            <!-- Confirmación Visual Post-Envío -->
+            <div id="rsvpSuccess" class="hidden text-center py-8 px-4 space-y-4 max-w-md mx-auto">
+                <div class="w-16 h-16 rounded-full theme-btn-primary mx-auto flex items-center justify-center shadow-lg">
+                    <i data-lucide="check" class="w-8 h-8"></i>
+                </div>
+                <h3 id="successTitle" class="font-serif font-bold text-2xl sm:text-3xl">¡Confirmación Recibida!</h3>
+                <p id="successBody" class="theme-secondary-text text-sm sm:text-base leading-relaxed">
+                    Muchas gracias por confirmar. ¡Nos vemos muy pronto para celebrar!
+                </p>
+                <div id="successSummaryCard" class="p-4 rounded-2xl bg-black/20 border theme-border text-left text-xs space-y-1.5 theme-secondary-text">
+                    <!-- Resumen dinámico -->
+                </div>
+                <button onclick="resetRsvp()" class="text-xs font-semibold theme-accent-text hover:underline pt-2 cursor-pointer">
+                    Modificar mi respuesta
+                </button>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center theme-secondary-text text-xs pt-4">
+            <p>Hecho con cariño para celebrar un día inolvidable ✨</p>
+        </footer>
+    </main>
+
+    <!-- Modal de Compartir Invitación (Con respaldo visual y WhatsApp) -->
+    <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm transition-opacity">
+        <div class="w-full max-w-md rounded-3xl bg-stone-900 text-stone-100 border border-stone-700 p-6 shadow-2xl space-y-5 relative animate-fade-in">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                        <i data-lucide="share-2" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-serif font-bold text-xl">Compartir Invitación</h3>
+                </div>
+                <button type="button" onclick="closeShareModal()" class="p-2 rounded-xl hover:bg-stone-800 text-stone-400 hover:text-white transition-colors cursor-pointer" aria-label="Cerrar modal">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-sm text-stone-300 leading-relaxed">
+                Envía este enlace personalizado a tus invitados para que vean todos los detalles y confirmen su asistencia:
+            </p>
+
+            <!-- Caja de URL con botón de copiado rápido -->
+            <div class="space-y-2">
+                <label for="modalShareUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-stone-400">Enlace de la invitación</label>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="modalShareUrlInput" readonly onclick="this.select()" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-stone-200 focus:outline-none focus:border-amber-400 select-all">
+                    <button type="button" id="modalCopyBtn" onclick="copyFromModal()" class="px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-colors cursor-pointer shrink-0">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>Copiar</span>
+                    </button>
+                </div>
+                <p id="modalCopyStatus" class="text-xs text-emerald-400 font-medium hidden flex items-center gap-1 pt-1">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                    <span>¡Enlace copiado al portapapeles!</span>
+                </p>
+            </div>
+
+            <!-- Botón Directo WhatsApp y Compartir Nativo -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <a id="whatsappShareBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    WhatsApp
+                </a>
+                <button type="button" onclick="triggerNativeShare()" class="py-3 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                    Más opciones
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-stone-900 text-white border border-stone-700 shadow-2xl text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMessage">Acción completada</span>
+    </div>
+
+    <script>
+        // --- 1. CONFIGURACIÓN DE TEMAS ---
+        const themes = {
+            gold: {
+                '--bg-main': '#0c0a09',
+                '--bg-card': 'rgba(28, 25, 23, 0.75)',
+                '--bg-card-solid': '#1c1917',
+                '--text-primary': '#fafaf9',
+                '--text-secondary': '#a8a29e',
+                '--accent': '#eab308',
+                '--accent-hover': '#ca8a04',
+                '--accent-text': '#0c0a09',
+                '--border-color': 'rgba(234, 179, 8, 0.25)',
+                '--glow-color': 'rgba(234, 179, 8, 0.18)',
+                confettiColors: ['#eab308', '#fef08a', '#ffffff', '#d97706']
+            },
+            pastel: {
+                '--bg-main': '#fff1f2',
+                '--bg-card': 'rgba(255, 255, 255, 0.85)',
+                '--bg-card-solid': '#ffffff',
+                '--text-primary': '#4c0519',
+                '--text-secondary': '#881337',
+                '--accent': '#e11d48',
+                '--accent-hover': '#be123c',
+                '--accent-text': '#ffffff',
+                '--border-color': 'rgba(225, 29, 72, 0.2)',
+                '--glow-color': 'rgba(251, 113, 133, 0.25)',
+                confettiColors: ['#fb7185', '#f472b6', '#fcd34d', '#a78bfa']
+            },
+            neon: {
+                '--bg-main': '#090514',
+                '--bg-card': 'rgba(24, 16, 48, 0.78)',
+                '--bg-card-solid': '#181030',
+                '--text-primary': '#f8fafc',
+                '--text-secondary': '#cbd5e1',
+                '--accent': '#d946ef',
+                '--accent-hover': '#c026d3',
+                '--accent-text': '#ffffff',
+                '--border-color': 'rgba(217, 70, 239, 0.35)',
+                '--glow-color': 'rgba(192, 38, 211, 0.25)',
+                confettiColors: ['#d946ef', '#06b6d4', '#8b5cf6', '#facc15']
+            }
+        };
+
+        // --- 2. ESTADO INICIAL (Datos de ejemplo atractivos) ---
+        // Calculamos una fecha futura por defecto (14 días desde hoy a las 21:00)
+        function getDefaultFutureDate() {
+            const d = new Date();
+            d.setDate(d.getDate() + 14);
+            d.setHours(21, 0, 0, 0);
+            // Formato YYYY-MM-DDTHH:MM requerido por datetime-local
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        let eventData = {
+            theme: 'gold',
+            tag: '¡Estás Invitado a Celebrar!',
+            name: 'Valentina',
+            age: '30',
+            message: 'Hay momentos en la vida que merecen ser celebrados a lo grande, y no sería lo mismo sin ti. Ven a brindar, bailar y compartir una noche inolvidable.',
+            dateTime: getDefaultFutureDate(),
+            placeName: 'Terraza Sky Lounge',
+            address: 'Av. del Libertador 2480, Buenos Aires',
+            mapUrl: '',
+            dressCode: 'Elegante Sport'
+        };
+
+        let countdownInterval = null;
+
+        // --- 3. INICIALIZACIÓN ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadFromUrlParams();
+            populateEditorInputs();
+            setTheme(eventData.theme, false);
+            renderInvitation();
+            startCountdown();
+
+            // Lanzar confeti sutil de bienvenida
+            setTimeout(() => {
+                triggerConfetti(0.5);
+            }, 600);
+        });
+
+        // Cargar datos si vienen codificados en la URL (para enlaces compartidos)
+        function loadFromUrlParams() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('d')) {
+                    const decoded = JSON.parse(decodeURIComponent(atob(params.get('d'))));
+                    eventData = { ...eventData, ...decoded };
+                }
+            } catch (e) {
+                console.warn('No se pudieron leer los parámetros de la URL, usando valores por defecto.');
+            }
+        }
+
+        // Llenar inputs del editor con el estado actual
+        function populateEditorInputs() {
+            document.getElementById('inputTag').value = eventData.tag;
+            document.getElementById('inputName').value = eventData.name;
+            document.getElementById('inputAge').value = eventData.age;
+            document.getElementById('inputMessage').value = eventData.message;
+            document.getElementById('inputDateTime').value = eventData.dateTime;
+            document.getElementById('inputPlaceName').value = eventData.placeName;
+            document.getElementById('inputAddress').value = eventData.address;
+            document.getElementById('inputMapUrl').value = eventData.mapUrl;
+            document.getElementById('inputDressCode').value = eventData.dressCode;
+        }
+
+        // --- 4. ACTUALIZACIÓN EN TIEMPO REAL Y TEMAS ---
+        function setTheme(themeKey, withConfetti = true) {
+            if (!themes[themeKey]) return;
+            eventData.theme = themeKey;
+            const root = document.documentElement;
+            const selected = themes[themeKey];
+
+            Object.keys(selected).forEach(prop => {
+                if (prop.startsWith('--')) {
+                    root.style.setProperty(prop, selected[prop]);
+                }
+            });
+
+            // Actualizar estado visual de los botones del tema en el editor
+            ['gold', 'pastel', 'neon'].forEach(t => {
+                const btn = document.getElementById(`themeBtn-${t}`);
+                if (btn) {
+                    btn.classList.toggle('ring-2', t === themeKey);
+                    btn.classList.toggle('ring-white', t === themeKey);
+                }
+            });
+
+            if (withConfetti) triggerConfetti(0.4);
+        }
+
+        function updateData() {
+            eventData.tag = document.getElementById('inputTag').value || '¡Estás Invitado!';
+            eventData.name = document.getElementById('inputName').value || 'Tu Nombre';
+            eventData.age = document.getElementById('inputAge').value.trim();
+            eventData.message = document.getElementById('inputMessage').value;
+            eventData.dateTime = document.getElementById('inputDateTime').value || getDefaultFutureDate();
+            eventData.placeName = document.getElementById('inputPlaceName').value || 'Lugar por confirmar';
+            eventData.address = document.getElementById('inputAddress').value || '';
+            eventData.mapUrl = document.getElementById('inputMapUrl').value.trim();
+            eventData.dressCode = document.getElementById('inputDressCode').value || 'Casual';
+
+            renderInvitation();
+        }
+
+        function renderInvitation() {
+            document.getElementById('displayTag').textContent = eventData.tag;
+            document.getElementById('displayName').textContent = eventData.name;
+            document.title = `Cumpleaños de ${eventData.name} - Invitación`;
+
+            // Edad opcional
+            const ageContainer = document.getElementById('ageBadgeContainer');
+            if (eventData.age) {
+                ageContainer.classList.remove('hidden');
+                document.getElementById('displayAge').textContent = eventData.age;
+            } else {
+                ageContainer.classList.add('hidden');
+            }
+
+            document.getElementById('displayMessage').textContent = eventData.message;
+
+            // Formateo de fecha y hora en español
+            const dateObj = new Date(eventData.dateTime);
+            if (!isNaN(dateObj.getTime())) {
+                const opcionesFecha = { weekday: 'long', day: 'numeric', month: 'long' };
+                let fechaFormateada = dateObj.toLocaleDateString('es-ES', opcionesFecha);
+                // Capitalizar primera letra
+                fechaFormateada = fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1);
+
+                const horas = String(dateObj.getHours()).padStart(2, '0');
+                const minutos = String(dateObj.getMinutes()).padStart(2, '0');
+
+                document.getElementById('displayDate').textContent = fechaFormateada;
+                document.getElementById('displayTime').textContent = `${horas}:${minutos} hs`;
+            }
+
+            // Lugar y enlace Maps
+            document.getElementById('displayPlaceName').textContent = eventData.placeName;
+            document.getElementById('displayAddress').textContent = eventData.address;
+
+            const mapHref = eventData.mapUrl
+                ? eventData.mapUrl
+                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(eventData.placeName + ' ' + eventData.address)}`;
+            document.getElementById('displayMapLink').href = mapHref;
+
+            // Dress code
+            document.getElementById('displayDressCode').textContent = eventData.dressCode;
+
+            // Actualizar enlace Google Calendar y URLs de compartir
+            updateGoogleCalendarLink();
+            syncShareInputs();
+        }
+
+        // --- 5. CUENTA REGRESIVA ---
+        function startCountdown() {
+            if (countdownInterval) clearInterval(countdownInterval);
+
+            function updateTimer() {
+                const target = new Date(eventData.dateTime).getTime();
+                const now = new Date().getTime();
+                const diff = target - now;
+
+                const grid = document.getElementById('countdownGrid');
+                const banner = document.getElementById('eventStartedBanner');
+
+                if (isNaN(target) || diff <= 0) {
+                    grid.classList.add('hidden');
+                    banner.classList.remove('hidden');
+                    return;
+                }
+
+                grid.classList.remove('hidden');
+                banner.classList.add('hidden');
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+                document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+            }
+
+            updateTimer();
+            countdownInterval = setInterval(updateTimer, 1000);
+        }
+
+        // --- 6. PANEL EDITOR Y COMPARTIR ---
+        let isEditorOpen = false;
+        function toggleEditor() {
+            isEditorOpen = !isEditorOpen;
+            const panel = document.getElementById('editorPanel');
+            if (isEditorOpen) {
+                panel.classList.remove('translate-x-full');
+            } else {
+                panel.classList.add('translate-x-full');
+            }
+        }
+
+        function generateShareUrl() {
+            const encoded = btoa(encodeURIComponent(JSON.stringify(eventData)));
+            let baseUrl = window.location.href.split('?')[0].split('#')[0];
+            // Limpiar posibles artefactos de previsualización blob/srcdoc si existen
+            if (baseUrl.startsWith('blob:')) {
+                baseUrl = baseUrl.replace(/^blob:/, '');
+            }
+            if (!baseUrl || baseUrl === 'about:srcdoc' || baseUrl === 'about:blank') {
+                baseUrl = 'https://invitacion-cumpleanos.app/';
+            }
+            try {
+                const url = new URL(baseUrl);
+                url.searchParams.set('d', encoded);
+                return url.toString();
+            } catch (e) {
+                return `${baseUrl}?d=${encoded}`;
+            }
+        }
+
+        function syncShareInputs() {
+            const shareUrl = generateShareUrl();
+            const drawerInput = document.getElementById('drawerShareUrlInput');
+            const modalInput = document.getElementById('modalShareUrlInput');
+            const waBtn = document.getElementById('whatsappShareBtn');
+
+            if (drawerInput) drawerInput.value = shareUrl;
+            if (modalInput) modalInput.value = shareUrl;
+            if (waBtn) {
+                const waText = encodeURIComponent(`🎉 ¡Estás invitado al cumpleaños de ${eventData.name}! Mira todos los detalles y confirma tu asistencia aquí:\n${shareUrl}`);
+                waBtn.href = `https://wa.me/?text=${waText}`;
+            }
+        }
+
+        async function copyTextBulletproof(text, inputToSelect = null) {
+            let copied = false;
+
+            // 1. Intentar API moderna navigator.clipboard primero
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    copied = true;
+                } catch (err) {
+                    // Ignorar error de Permissions Policy en iframes y pasar al fallback
+                    copied = false;
+                }
+            }
+
+            // 2. Fallback con textarea temporal fuera de pantalla + execCommand('copy')
+            if (!copied) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.top = '0';
+                textarea.style.left = '-9999px';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+
+                textarea.focus();
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+
+                try {
+                    copied = document.execCommand('copy');
+                } catch (err) {
+                    copied = false;
+                }
+                document.body.removeChild(textarea);
+            }
+
+            // 3. Seleccionar el input visible si existe para facilitar Ctrl+C manual si todo falla
+            if (inputToSelect) {
+                inputToSelect.focus();
+                inputToSelect.select();
+                inputToSelect.setSelectionRange(0, 99999);
+            }
+
+            if (copied) {
+                showToast('¡Enlace copiado al portapapeles!');
+            } else {
+                showToast('Enlace seleccionado: presiona Ctrl+C o usa WhatsApp');
+            }
+            return copied;
+        }
+
+        async function copyShareableLink() {
+            const shareUrl = generateShareUrl();
+            const drawerInput = document.getElementById('drawerShareUrlInput');
+            await copyTextBulletproof(shareUrl, drawerInput);
+        }
+
+        async function openShareModal() {
+            syncShareInputs();
+            const modal = document.getElementById('shareModal');
+            const modalInput = document.getElementById('modalShareUrlInput');
+            const statusEl = document.getElementById('modalCopyStatus');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // Copiar automáticamente al abrir el modal y mostrar confirmación
+            const ok = await copyTextBulletproof(modalInput.value, modalInput);
+            if (statusEl) {
+                statusEl.classList.toggle('hidden', !ok);
+            }
+        }
+
+        function closeShareModal() {
+            const modal = document.getElementById('shareModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function copyFromModal() {
+            const modalInput = document.getElementById('modalShareUrlInput');
+            const statusEl = document.getElementById('modalCopyStatus');
+            const ok = await copyTextBulletproof(modalInput.value, modalInput);
+            if (statusEl && ok) {
+                statusEl.classList.remove('hidden');
+            }
+        }
+
+        async function triggerNativeShare() {
+            const shareUrl = generateShareUrl();
+            const shareData = {
+                title: `Cumpleaños de ${eventData.name}`,
+                text: `¡Estás invitado al cumpleaños de ${eventData.name}! Mira todos los detalles aquí:`,
+                url: shareUrl
+            };
+
+            if (navigator.share) {
+                try {
+                    await navigator.share(shareData);
+                    return;
+                } catch (err) {
+                    // Si el usuario cancela o el iframe bloquea navigator.share, copiar enlace
+                }
+            }
+            await copyFromModal();
+        }
+
+        // --- 7. CALENDARIO (.ICS & GOOGLE CALENDAR) ---
+        function formatICSDate(date) {
+            return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        }
+
+        function updateGoogleCalendarLink() {
+            const start = new Date(eventData.dateTime);
+            if (isNaN(start.getTime())) return;
+            const end = new Date(start.getTime() + 4 * 60 * 60 * 1000); // +4 horas por defecto
+
+            const title = encodeURIComponent(`Cumpleaños de ${eventData.name}`);
+            const details = encodeURIComponent(`${eventData.message}\nDress Code: ${eventData.dressCode}`);
+            const location = encodeURIComponent(`${eventData.placeName}, ${eventData.address}`);
+            const dates = `${formatICSDate(start)}/${formatICSDate(end)}`;
+
+            const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
+            document.getElementById('googleCalLink').href = url;
+        }
+
+        function downloadICS() {
+            const start = new Date(eventData.dateTime);
+            if (isNaN(start.getTime())) return;
+            const end = new Date(start.getTime() + 4 * 60 * 60 * 1000);
+
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Invitacion Cumpleanos//ES',
+                'BEGIN:VEVENT',
+                `DTSTART:${formatICSDate(start)}`,
+                `DTEND:${formatICSDate(end)}`,
+                `SUMMARY:Cumpleaños de ${eventData.name}`,
+                `DESCRIPTION:${eventData.message.replace(/\n/g, '\\n')} - Dress Code: ${eventData.dressCode}`,
+                `LOCATION:${eventData.placeName}, ${eventData.address}`,
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute('download', `Cumpleanos_${eventData.name.replace(/\s+/g, '_')}.ics`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Archivo de calendario descargado');
+        }
+
+        // --- 8. FORMULARIO RSVP ---
+        function toggleGuestsField(isAttending) {
+            const details = document.getElementById('attendingDetails');
+            if (isAttending) {
+                details.classList.remove('hidden');
+            } else {
+                details.classList.add('hidden');
+            }
+        }
+
+        function handleRsvpSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('guestName').value.trim();
+            const attendance = document.querySelector('input[name="attendance"]:checked').value;
+            const count = document.getElementById('guestCount').value;
+            const dietary = document.getElementById('dietary').value.trim();
+            const song = document.getElementById('songRequest').value.trim();
+            const msg = document.getElementById('guestMessage').value.trim();
+
+            const form = document.getElementById('rsvpForm');
+            const successBox = document.getElementById('rsvpSuccess');
+            const summaryCard = document.getElementById('successSummaryCard');
+
+            form.classList.add('hidden');
+            successBox.classList.remove('hidden');
+
+            if (attendance === 'yes') {
+                document.getElementById('successTitle').textContent = `¡Qué alegría, ${name}!`;
+                document.getElementById('successBody').textContent = `Tu asistencia está confirmada para el cumpleaños de ${eventData.name}. ¡Prepárate para pasarla increíble!`;
+
+                let summaryHtml = `<p><strong>Asistentes:</strong> ${count} ${count === '1' ? 'persona' : 'personas'}</p>`;
+                if (dietary) summaryHtml += `<p><strong>Alimentación:</strong> ${dietary}</p>`;
+                if (song) summaryHtml += `<p><strong>Canción sugerida:</strong> 🎵 ${song}</p>`;
+                if (msg) summaryHtml += `<p><strong>Tu mensaje:</strong> "${msg}"</p>`;
+                summaryCard.innerHTML = summaryHtml;
+                summaryCard.classList.remove('hidden');
+
+                triggerConfetti(1);
+            } else {
+                document.getElementById('successTitle').textContent = `Gracias por avisar, ${name}`;
+                document.getElementById('successBody').textContent = `Lamentamos que no puedas acompañarnos esta vez, ¡pero seguro brindaremos por ti!`;
+                if (msg) {
+                    summaryCard.innerHTML = `<p><strong>Tu mensaje enviado:</strong> "${msg}"</p>`;
+                    summaryCard.classList.remove('hidden');
+                } else {
+                    summaryCard.classList.add('hidden');
+                }
+            }
+        }
+
+        function resetRsvp() {
+            document.getElementById('rsvpSuccess').classList.add('hidden');
+            document.getElementById('rsvpForm').classList.remove('hidden');
+        }
+
+        // --- 9. UTILIDADES VISUALES (Confeti & Toast) ---
+        function triggerConfetti(intensity = 0.7) {
+            if (typeof confetti !== 'function') return;
+            const colors = themes[eventData.theme].confettiColors;
+            confetti({
+                particleCount: Math.floor(80 * intensity),
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: colors,
+                disableForReducedMotion: true
+            });
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
