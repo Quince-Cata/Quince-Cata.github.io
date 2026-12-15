@@ -1,6 +1,15 @@
-// Vincula este script a la hoja, ejecuta setup() una vez y luego despliega doPost como aplicación web.
+// Vincula este script a la hoja, ejecuta setup() para prepararla o migrarla y luego despliega doPost.
 const RESPONSE_SHEET_NAME = 'Respuestas';
 const RESPONSE_HEADERS = [
+  'Fecha de recepción',
+  'Nombre',
+  'Cédula de identidad',
+  'Asistencia',
+  'Restricción alimentaria',
+  'Canción sugerida',
+  'Mensaje'
+];
+const LEGACY_RESPONSE_HEADERS = [
   'Fecha de recepción',
   'Nombre',
   'Asistencia',
@@ -22,8 +31,37 @@ function setup() {
   }
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(RESPONSE_HEADERS);
+  } else {
+    const lastColumn = sheet.getLastColumn();
+    const currentHeaders = sheet.getRange(1, 1, 1, lastColumn)
+      .getDisplayValues()[0]
+      .map(value => value.trim());
+
+    if (sameHeaders_(currentHeaders, LEGACY_RESPONSE_HEADERS)) {
+      const lastRow = sheet.getLastRow();
+      const legacyRows = lastRow > 1
+        ? sheet.getRange(2, 1, lastRow - 1, lastColumn).getValues()
+        : [];
+      const updatedRows = legacyRows.map(row => [
+        row[0],
+        row[1],
+        '',
+        row[2],
+        row[4],
+        row[5],
+        row[6]
+      ]);
+
+      sheet.getRange(1, 1, 1, RESPONSE_HEADERS.length).setValues([RESPONSE_HEADERS]);
+      if (updatedRows.length > 0) {
+        sheet.getRange(2, 1, updatedRows.length, RESPONSE_HEADERS.length).setValues(updatedRows);
+      }
+    } else if (!sameHeaders_(currentHeaders, RESPONSE_HEADERS)) {
+      throw new Error('Los encabezados de la pestaña Respuestas no coinciden con el formato esperado. No se modificaron los datos.');
+    }
   }
 
+  sheet.getRange('C:C').setNumberFormat('@');
   PropertiesService.getScriptProperties().setProperty('SPREADSHEET_ID', spreadsheet.getId());
 }
 
@@ -40,19 +78,15 @@ function doPost(e) {
     }
 
     const name = readText_(params, 'guestName', 120, true);
+    const guestId = readText_(params, 'guestId', 20, true);
     const attendance = readText_(params, 'attendance', 3, true);
     if (attendance !== 'yes' && attendance !== 'no') {
       throw new Error('Opción de asistencia inválida.');
     }
 
-    let count = '';
     let dietary = '';
     let song = '';
     if (attendance === 'yes') {
-      count = readText_(params, 'guestCount', 1, true);
-      if (!['1', '2', '3', '4', '5'].includes(count)) {
-        throw new Error('Cantidad de asistentes inválida.');
-      }
       dietary = readText_(params, 'dietary', 300, false);
       song = readText_(params, 'songRequest', 200, false);
     }
@@ -73,8 +107,8 @@ function doPost(e) {
       sheet.appendRow([
         new Date(),
         asPlainText_(name),
+        asPlainText_(guestId),
         attendance === 'yes' ? 'Sí' : 'No',
-        asPlainText_(count),
         asPlainText_(dietary),
         asPlainText_(song),
         asPlainText_(message)
@@ -104,6 +138,11 @@ function readText_(params, key, maxLength, required) {
     throw new Error(`El campo "${key}" supera el largo permitido.`);
   }
   return value;
+}
+
+function sameHeaders_(current, expected) {
+  return current.length === expected.length &&
+    expected.every((header, index) => current[index] === header);
 }
 
 function asPlainText_(value) {

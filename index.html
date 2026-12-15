@@ -257,14 +257,20 @@
                 <span class="text-xs font-bold uppercase tracking-widest theme-accent-text">RSVP</span>
                 <h2 class="font-serif font-bold text-3xl sm:text-4xl">Confirma tu Asistencia</h2>
                 <p class="theme-secondary-text text-sm">Por favor confírmanos antes del evento para organizar todo a la perfección.</p>
-                <p class="theme-secondary-text text-xs">La organización solicita estos datos para planificar el evento.</p>
+                <p class="theme-secondary-text text-xs">La organización utilizará tu cédula y respuesta para planificar el evento.</p>
             </div>
 
             <!-- Formulario -->
             <form id="rsvpForm" onsubmit="handleRsvpSubmit(event)" class="space-y-5 max-w-xl mx-auto">
-                <div>
-                    <label for="guestName" class="block text-sm font-medium mb-1.5">Tu Nombre y Apellido *</label>
-                    <input type="text" id="guestName" required maxlength="120" placeholder="Ej. Martín Gómez" class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="guestName" class="block text-sm font-medium mb-1.5">Tu Nombre y Apellido *</label>
+                        <input type="text" id="guestName" required maxlength="120" placeholder="Ej. Martín Gómez" class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all">
+                    </div>
+                    <div>
+                        <label for="guestId" class="block text-sm font-medium mb-1.5">Cédula de Identidad *</label>
+                        <input type="text" id="guestId" required maxlength="20" autocomplete="off" placeholder="Ej. 12345678" class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all">
+                    </div>
                 </div>
 
                 <!-- Selección Asistencia -->
@@ -290,21 +296,9 @@
 
                 <!-- Campos condicionales si asiste -->
                 <div id="attendingDetails" class="space-y-5 transition-all">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="guestCount" class="block text-sm font-medium mb-1.5">Cantidad de personas (incluyéndote)</label>
-                            <select id="guestCount" class="w-full rounded-2xl px-4 py-3 bg-black/30 border theme-border focus:outline-none">
-                                <option value="1">1 persona (Solo yo)</option>
-                                <option value="2">2 personas</option>
-                                <option value="3">3 personas</option>
-                                <option value="4">4 personas</option>
-                                <option value="5">5 personas</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="dietary" class="block text-sm font-medium mb-1.5">Restricción alimentaria (Opcional)</label>
-                            <input type="text" id="dietary" maxlength="300" placeholder="Ej. Vegetariano, Sin TACC..." class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none">
-                        </div>
+                    <div>
+                        <label for="dietary" class="block text-sm font-medium mb-1.5">Restricción alimentaria (Opcional)</label>
+                        <input type="text" id="dietary" maxlength="300" placeholder="Ej. Vegetariano, Sin TACC..." class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none">
                     </div>
 
                     <div>
@@ -612,8 +606,8 @@
             const attendance = document.querySelector('input[name="attendance"]:checked').value;
             const data = {
                 guestName: name,
+                guestId: document.getElementById('guestId').value.trim(),
                 attendance: attendance,
-                guestCount: attendance === 'yes' ? document.getElementById('guestCount').value : '',
                 dietary: attendance === 'yes' ? document.getElementById('dietary').value.trim() : '',
                 songRequest: attendance === 'yes' ? document.getElementById('songRequest').value.trim() : '',
                 guestMessage: document.getElementById('guestMessage').value.trim(),
@@ -752,7 +746,6 @@
             };
 
             if (data.attendance === 'yes') {
-                addSummaryItem('Asistentes', `${data.guestCount} ${data.guestCount === '1' ? 'persona' : 'personas'}`);
                 addSummaryItem('Alimentación', data.dietary);
                 addSummaryItem('Canción sugerida', data.songRequest ? `🎵 ${data.songRequest}` : '');
                 addSummaryItem('Tu mensaje', msg ? `"${msg}"` : '');
