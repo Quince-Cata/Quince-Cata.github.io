@@ -6,7 +6,7 @@
         - Los datos iniciales del cumpleaños se cambian en el objeto eventData, en el script del final.
         - Para agregar música, pega un enlace de playlist en musicUrl (Spotify, YouTube o YouTube Music).
           El reproductor oficial aparecerá en la invitación; cada visitante debe iniciar la reproducción.
-        - Para abrir el selector de temas de prueba, agrega ?dev=1 a la URL.
+        - Para abrir herramientas de prueba, agrega ?dev=1 a la URL; desde Música puedes probar enlaces sin cambiar musicUrl.
         - Para guardar confirmaciones, configura RSVP_WEB_APP_URL con la URL desplegada de Code.gs.
         - Los colores se definen en themes; los textos fijos están en el HTML.
         - Los estilos usan Tailwind y las funciones visuales requieren conexión para cargar las librerías externas.
@@ -160,6 +160,18 @@
             </button>
         </div>
         <p class="theme-secondary-text text-xs mb-3">Presiona reproducir para escuchar la playlist. La música no comienza automáticamente.</p>
+        <div id="musicPreviewControls" class="hidden border-t theme-border pt-3 mb-3">
+            <p class="theme-secondary-text text-xs mb-2">Vista previa temporal: no modifica la playlist predeterminada.</p>
+            <form class="space-y-2" onsubmit="previewMusicFromInput(event)">
+                <label for="musicPreviewUrl" class="block text-xs font-semibold">Probar otra playlist</label>
+                <input id="musicPreviewUrl" type="url" required placeholder="Pega el enlace de Spotify, YouTube o YouTube Music" class="w-full rounded-xl px-3 py-2 bg-black/20 border theme-border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50">
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="theme-btn-primary rounded-xl px-3 py-2 text-sm font-bold">Probar</button>
+                    <button type="button" onclick="resetMusicPreview()" class="theme-btn-outline rounded-xl px-3 py-2 text-xs font-semibold">Usar la predeterminada</button>
+                </div>
+                <p id="musicPreviewError" class="hidden text-xs text-rose-400" role="alert"></p>
+            </form>
+        </div>
         <iframe
             id="musicPlayer"
             title="Playlist de música"
@@ -169,6 +181,7 @@
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             referrerpolicy="strict-origin-when-cross-origin">
         </iframe>
+        <p id="musicPlayerEmpty" class="hidden text-center text-sm theme-secondary-text mt-3">No hay una playlist predeterminada configurada.</p>
         <p id="musicPlayerError" class="hidden text-center text-sm text-rose-400 mt-3" role="status"></p>
     </aside>
 
@@ -590,12 +603,15 @@
         };
 
         let countdownInterval = null;
+        let isDeveloperMode = false;
+        let musicPreviewUrl = null;
 
         // --- 3. INICIALIZACIÓN ---
         // Prepara iconos y datos; carga valores del enlace si existen y dibuja la invitación al abrir la página.
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             loadFromUrlParams();
+            isDeveloperMode = new URLSearchParams(window.location.search).get('dev') === '1';
             const previewTheme = initializeThemePreview();
             setTheme(previewTheme || eventData.theme);
             renderInvitation();
@@ -645,6 +661,7 @@
             const toggle = document.getElementById('themePreviewToggle');
             toggle.classList.remove('hidden');
             toggle.classList.add('flex');
+            document.getElementById('musicPreviewControls').classList.remove('hidden');
 
             const options = document.getElementById('themePreviewOptions');
             Object.keys(themes).forEach(themeKey => {
@@ -808,18 +825,20 @@
 
         function renderMusicPlayer() {
             const toggle = document.getElementById('musicPlayerToggle');
-            const panel = document.getElementById('musicPlayerPanel');
             const iframe = document.getElementById('musicPlayer');
+            const emptyMessage = document.getElementById('musicPlayerEmpty');
             const errorMessage = document.getElementById('musicPlayerError');
-            const embed = getMusicEmbed(eventData.musicUrl);
+            const musicUrl = musicPreviewUrl === null ? eventData.musicUrl : musicPreviewUrl;
+            const embed = getMusicEmbed(musicUrl);
+            const showPlayer = Boolean(embed) || isDeveloperMode;
 
-            toggle.classList.toggle('hidden', !embed);
-            toggle.classList.toggle('flex', Boolean(embed));
-            toggle.setAttribute('aria-expanded', 'false');
-            panel.classList.add('hidden');
+            toggle.classList.toggle('hidden', !showPlayer);
+            toggle.classList.toggle('flex', showPlayer);
             iframe.removeAttribute('src');
+            iframe.classList.add('hidden');
             errorMessage.classList.add('hidden');
             errorMessage.textContent = '';
+            emptyMessage.classList.toggle('hidden', Boolean(embed) || !isDeveloperMode);
 
             if (!embed) return;
             if (embed.error) {
@@ -836,6 +855,36 @@
             iframe.height = String(embed.height);
             iframe.style.aspectRatio = embed.provider === 'YouTube' ? '16 / 9' : '';
             iframe.style.height = embed.provider === 'YouTube' ? 'auto' : `${embed.height}px`;
+        }
+
+        function previewMusicFromInput(event) {
+            event.preventDefault();
+            if (!isDeveloperMode) return;
+
+            const input = document.getElementById('musicPreviewUrl');
+            const errorMessage = document.getElementById('musicPreviewError');
+            const candidateUrl = input.value.trim();
+            const embed = getMusicEmbed(candidateUrl);
+
+            if (!embed || embed.error) {
+                errorMessage.textContent = embed ? embed.error : 'Pega el enlace de una playlist para probarla.';
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            musicPreviewUrl = candidateUrl;
+            errorMessage.classList.add('hidden');
+            errorMessage.textContent = '';
+            renderMusicPlayer();
+        }
+
+        function resetMusicPreview() {
+            if (!isDeveloperMode) return;
+
+            musicPreviewUrl = null;
+            document.getElementById('musicPreviewUrl').value = '';
+            document.getElementById('musicPreviewError').classList.add('hidden');
+            renderMusicPlayer();
         }
 
         // --- 5. CUENTA REGRESIVA ---
