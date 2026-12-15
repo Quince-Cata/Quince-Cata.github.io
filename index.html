@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
+    <!--
+        GUIA RAPIDA PARA EDITAR:
+        - Los datos iniciales del cumpleaños se cambian en el objeto eventData, en el script del final.
+        dateTime: '2026-12-24T21:00',
+        placeName: 'Terraza Sky Lounge',
+        address: 'Av. del Libertador 2480, Buenos Aires',
+        mapUrl: 'https://maps.google.com/?q=Av.+del+Libertador+2480',        - Los colores se definen en themes; los datos iniciales están en eventData y los textos fijos en el HTML.
+        - Los estilos usan Tailwind y las funciones visuales requieren conexión para cargar las librerías externas.
+    -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invitación de Cumpleaños</title>
@@ -28,7 +37,11 @@
         }
     </script>
     <style>
-        /* Variables dinámicas para los temas */
+        /*
+         * Variables dinámicas para los temas.
+         * Para cambiar el aspecto predeterminado, edita estos valores y también el tema "gold" en themes.
+         * Cada tema actualiza estas variables para recolorear toda la invitación.
+         */
         :root {
             --bg-main: #0c0a09;
             --bg-card: rgba(28, 25, 23, 0.75);
@@ -129,120 +142,9 @@
         <button onclick="triggerConfetti()" title="Lanzar Confeti" class="theme-card p-3 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center justify-center cursor-pointer" aria-label="Lanzar confeti">
             <i data-lucide="sparkles" class="w-5 h-5 theme-accent-text"></i>
         </button>
-        <button id="toggleEditorBtn" onclick="toggleEditor()" class="theme-card px-4 py-2.5 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center gap-2 text-sm font-semibold cursor-pointer">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4 theme-accent-text"></i>
-            <span id="toggleEditorText">Personalizar</span>
-        </button>
     </nav>
 
-    <!-- Panel Lateral de Edición (Drawer) -->
-    <aside id="editorPanel" class="fixed inset-y-0 right-0 w-full sm:w-96 bg-stone-900/95 text-stone-100 backdrop-blur-xl border-l border-stone-800 z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col shadow-2xl">
-        <div class="p-5 border-b border-stone-800 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <i data-lucide="wand-2" class="w-5 h-5 text-amber-400"></i>
-                <h2 class="font-bold text-lg">Personalizar Invitación</h2>
-            </div>
-            <button onclick="toggleEditor()" class="p-2 rounded-lg hover:bg-stone-800 text-stone-400 hover:text-white transition-colors">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-        </div>
-
-        <div class="p-5 overflow-y-auto flex-1 space-y-5 text-sm">
-            <!-- Selector de Tema -->
-            <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">Tema Visual</label>
-                <div class="grid grid-cols-3 gap-2">
-                    <button type="button" onclick="setTheme('gold')" id="themeBtn-gold" class="p-2.5 rounded-xl border border-amber-500/50 bg-stone-950 text-amber-400 font-medium text-xs flex flex-col items-center gap-1 transition-all">
-                        <span class="w-4 h-4 rounded-full bg-amber-400 block"></span>
-                        Dorado Gala
-                    </button>
-                    <button type="button" onclick="setTheme('pastel')" id="themeBtn-pastel" class="p-2.5 rounded-xl border border-stone-700 bg-rose-50 text-rose-600 font-medium text-xs flex flex-col items-center gap-1 transition-all">
-                        <span class="w-4 h-4 rounded-full bg-rose-400 block"></span>
-                        Pastel Chic
-                    </button>
-                    <button type="button" onclick="setTheme('neon')" id="themeBtn-neon" class="p-2.5 rounded-xl border border-stone-700 bg-indigo-950 text-fuchsia-400 font-medium text-xs flex flex-col items-center gap-1 transition-all">
-                        <span class="w-4 h-4 rounded-full bg-fuchsia-500 block"></span>
-                        Neón Fiesta
-                    </button>
-                </div>
-            </div>
-
-            <!-- Datos del Cumpleañero/a -->
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-stone-300 font-medium mb-1">Nombre del Cumpleañero/a</label>
-                    <input type="text" id="inputName" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Ej. Valentina">
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-stone-300 font-medium mb-1">Edad (Opcional)</label>
-                        <input type="text" id="inputAge" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Ej. 30">
-                    </div>
-                    <div>
-                        <label class="block text-stone-300 font-medium mb-1">Etiqueta Superior</label>
-                        <input type="text" id="inputTag" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Ej. ¡Estás Invitado!">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Mensaje -->
-            <div>
-                <label class="block text-stone-300 font-medium mb-1">Mensaje de Bienvenida</label>
-                <textarea id="inputMessage" rows="3" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-amber-400" placeholder="Escribe un mensaje cálido para tus invitados..."></textarea>
-            </div>
-
-            <!-- Fecha y Hora -->
-            <div>
-                <label class="block text-stone-300 font-medium mb-1">Fecha y Hora del Evento</label>
-                <input type="datetime-local" id="inputDateTime" onchange="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400">
-            </div>
-
-            <!-- Ubicación -->
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-stone-300 font-medium mb-1">Nombre del Lugar</label>
-                    <input type="text" id="inputPlaceName" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Ej. Terraza El Mirador">
-                </div>
-                <div>
-                    <label class="block text-stone-300 font-medium mb-1">Dirección Exacta</label>
-                    <input type="text" id="inputAddress" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Ej. Av. Libertador 1450">
-                </div>
-                <div>
-                    <label class="block text-stone-300 font-medium mb-1">Enlace Google Maps (Opcional)</label>
-                    <input type="url" id="inputMapUrl" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Se genera automático si está vacío">
-                </div>
-            </div>
-
-            <!-- Dress Code -->
-            <div>
-                <label class="block text-stone-300 font-medium mb-1">Código de Vestimenta</label>
-                <input type="text" id="inputDressCode" oninput="updateData()" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400" placeholder="Ej. Elegante Sport">
-            </div>
-        </div>
-
-        <!-- Pie del Editor -->
-        <div class="p-4 border-t border-stone-800 bg-stone-950/50 space-y-2.5">
-            <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-1">Enlace Directo de tu Invitación</label>
-                <div class="flex items-center gap-1.5">
-                    <input type="text" id="drawerShareUrlInput" readonly onclick="this.select()" class="w-full bg-stone-900 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-300 focus:outline-none focus:border-amber-400 select-all">
-                    <button type="button" onclick="copyShareableLink()" title="Copiar enlace" class="p-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-400 transition-colors cursor-pointer shrink-0">
-                        <i data-lucide="copy" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-            <button type="button" onclick="openShareModal()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer">
-                <i data-lucide="share-2" class="w-4 h-4"></i>
-                Compartir / Copiar Enlace
-            </button>
-            <button type="button" onclick="toggleEditor()" class="w-full py-2 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 font-medium text-xs transition-colors cursor-pointer">
-                Ocultar Panel y Vista Previa
-            </button>
-        </div>
-    </aside>
-
-    <!-- Contenido Principal de la Invitación -->
+    <!-- Contenido Principal: cambia los textos fijos aquí; los campos con id display... se actualizan desde JavaScript. -->
     <main class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-24 space-y-12">
 
         <!-- 1. Hero Section / Portada -->
@@ -255,7 +157,7 @@
             <div class="space-y-2">
                 <p class="theme-secondary-text font-serif italic text-xl sm:text-2xl">El cumpleaños de</p>
                 <h1 id="displayName" class="font-serif font-extrabold text-5xl sm:text-7xl tracking-tight leading-tight">
-                    Valentina
+                    Catarina
                 </h1>
                 <div id="ageBadgeContainer" class="pt-2">
                     <span class="inline-block px-5 py-1 rounded-full theme-btn-primary font-serif font-bold text-lg sm:text-xl shadow-md">
@@ -356,7 +258,7 @@
             </button>
         </section>
 
-        <!-- 5. Formulario Interactivo de Confirmación (RSVP) -->
+        <!-- 5. Formulario RSVP: por ahora la respuesta solo se muestra en pantalla; no se guarda ni se envía. -->
         <section id="rsvpSection" class="theme-card rounded-3xl p-6 sm:p-10 shadow-2xl">
             <div class="text-center max-w-lg mx-auto mb-8 space-y-2">
                 <span class="text-xs font-bold uppercase tracking-widest theme-accent-text">RSVP</span>
@@ -509,6 +411,7 @@
 
     <script>
         // --- 1. CONFIGURACIÓN DE TEMAS ---
+        // Colores para cada apariencia. Cambia eventData.theme para elegir uno de estos temas.
         const themes = {
             gold: {
                 '--bg-main': '#0c0a09',
@@ -552,37 +455,32 @@
         };
 
         // --- 2. ESTADO INICIAL (Datos de ejemplo atractivos) ---
+        // Edita estos valores para definir lo que verá cada persona al abrir la invitación sin un enlace personalizado.
+        // Los nombres de las propiedades se usan en varias funciones; conserva las claves al cambiar sus valores.
         // Calculamos una fecha futura por defecto (14 días desde hoy a las 21:00)
-        function getDefaultFutureDate() {
-            const d = new Date();
-            d.setDate(d.getDate() + 14);
-            d.setHours(21, 0, 0, 0);
-            // Formato YYYY-MM-DDTHH:MM requerido por datetime-local
-            const pad = (n) => String(n).padStart(2, '0');
-            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-        }
 
         let eventData = {
+            // Cambia theme por 'gold', 'pastel' o 'neon'; las demás propiedades definen los datos del evento.
             theme: 'gold',
             tag: '¡Estás Invitado a Celebrar!',
-            name: 'Valentina',
-            age: '30',
+            name: 'Catarina',
+            age: '15',
             message: 'Hay momentos en la vida que merecen ser celebrados a lo grande, y no sería lo mismo sin ti. Ven a brindar, bailar y compartir una noche inolvidable.',
-            dateTime: getDefaultFutureDate(),
-            placeName: 'Terraza Sky Lounge',
-            address: 'Av. del Libertador 2480, Buenos Aires',
-            mapUrl: '',
+            dateTime: '2027-02-05T22:00',
+            placeName: 'Lugar de la fiesta',
+            address: 'Dirrecion del lugar',
+            mapUrl: 'https://maps.app.goo.gl/vj2D37K6iygHzaiB7',
             dressCode: 'Elegante Sport'
         };
 
         let countdownInterval = null;
 
         // --- 3. INICIALIZACIÓN ---
+        // Prepara iconos y datos; carga valores del enlace si existen y dibuja la invitación al abrir la página.
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             loadFromUrlParams();
-            populateEditorInputs();
-            setTheme(eventData.theme, false);
+            setTheme(eventData.theme);
             renderInvitation();
             startCountdown();
 
@@ -592,7 +490,7 @@
             }, 600);
         });
 
-        // Cargar datos si vienen codificados en la URL (para enlaces compartidos)
+        // Carga los datos personalizados incluidos en el parámetro "d" de un enlace compartido.
         function loadFromUrlParams() {
             try {
                 const params = new URLSearchParams(window.location.search);
@@ -605,21 +503,9 @@
             }
         }
 
-        // Llenar inputs del editor con el estado actual
-        function populateEditorInputs() {
-            document.getElementById('inputTag').value = eventData.tag;
-            document.getElementById('inputName').value = eventData.name;
-            document.getElementById('inputAge').value = eventData.age;
-            document.getElementById('inputMessage').value = eventData.message;
-            document.getElementById('inputDateTime').value = eventData.dateTime;
-            document.getElementById('inputPlaceName').value = eventData.placeName;
-            document.getElementById('inputAddress').value = eventData.address;
-            document.getElementById('inputMapUrl').value = eventData.mapUrl;
-            document.getElementById('inputDressCode').value = eventData.dressCode;
-        }
-
-        // --- 4. ACTUALIZACIÓN EN TIEMPO REAL Y TEMAS ---
-        function setTheme(themeKey, withConfetti = true) {
+        // --- 4. TEMA Y ACTUALIZACIÓN DE LA INVITACIÓN ---
+        // Aplica a la página las variables CSS del tema incluido en eventData.
+        function setTheme(themeKey) {
             if (!themes[themeKey]) return;
             eventData.theme = themeKey;
             const root = document.documentElement;
@@ -631,32 +517,9 @@
                 }
             });
 
-            // Actualizar estado visual de los botones del tema en el editor
-            ['gold', 'pastel', 'neon'].forEach(t => {
-                const btn = document.getElementById(`themeBtn-${t}`);
-                if (btn) {
-                    btn.classList.toggle('ring-2', t === themeKey);
-                    btn.classList.toggle('ring-white', t === themeKey);
-                }
-            });
-
-            if (withConfetti) triggerConfetti(0.4);
         }
 
-        function updateData() {
-            eventData.tag = document.getElementById('inputTag').value || '¡Estás Invitado!';
-            eventData.name = document.getElementById('inputName').value || 'Tu Nombre';
-            eventData.age = document.getElementById('inputAge').value.trim();
-            eventData.message = document.getElementById('inputMessage').value;
-            eventData.dateTime = document.getElementById('inputDateTime').value || getDefaultFutureDate();
-            eventData.placeName = document.getElementById('inputPlaceName').value || 'Lugar por confirmar';
-            eventData.address = document.getElementById('inputAddress').value || '';
-            eventData.mapUrl = document.getElementById('inputMapUrl').value.trim();
-            eventData.dressCode = document.getElementById('inputDressCode').value || 'Casual';
-
-            renderInvitation();
-        }
-
+        // Refleja eventData en la invitación, y actualiza sus enlaces a calendario y para compartir.
         function renderInvitation() {
             document.getElementById('displayTag').textContent = eventData.tag;
             document.getElementById('displayName').textContent = eventData.name;
@@ -706,9 +569,11 @@
         }
 
         // --- 5. CUENTA REGRESIVA ---
+        // Actualiza el contador cada segundo; si la fecha ya pasó, muestra el mensaje de celebración.
         function startCountdown() {
             if (countdownInterval) clearInterval(countdownInterval);
 
+            // Calcula y muestra días, horas, minutos y segundos restantes.
             function updateTimer() {
                 const target = new Date(eventData.dateTime).getTime();
                 const now = new Date().getTime();
@@ -741,18 +606,8 @@
             countdownInterval = setInterval(updateTimer, 1000);
         }
 
-        // --- 6. PANEL EDITOR Y COMPARTIR ---
-        let isEditorOpen = false;
-        function toggleEditor() {
-            isEditorOpen = !isEditorOpen;
-            const panel = document.getElementById('editorPanel');
-            if (isEditorOpen) {
-                panel.classList.remove('translate-x-full');
-            } else {
-                panel.classList.add('translate-x-full');
-            }
-        }
-
+        // --- 6. COMPARTIR ---
+        // Crea un enlace que contiene los datos actuales para que otra persona vea esta versión.
         function generateShareUrl() {
             const encoded = btoa(encodeURIComponent(JSON.stringify(eventData)));
             let baseUrl = window.location.href.split('?')[0].split('#')[0];
@@ -772,13 +627,12 @@
             }
         }
 
+        // Actualiza el enlace del modal y prepara el mensaje/enlace de WhatsApp.
         function syncShareInputs() {
             const shareUrl = generateShareUrl();
-            const drawerInput = document.getElementById('drawerShareUrlInput');
             const modalInput = document.getElementById('modalShareUrlInput');
             const waBtn = document.getElementById('whatsappShareBtn');
 
-            if (drawerInput) drawerInput.value = shareUrl;
             if (modalInput) modalInput.value = shareUrl;
             if (waBtn) {
                 const waText = encodeURIComponent(`🎉 ¡Estás invitado al cumpleaños de ${eventData.name}! Mira todos los detalles y confirma tu asistencia aquí:\n${shareUrl}`);
@@ -786,6 +640,7 @@
             }
         }
 
+        // Intenta copiar usando el portapapeles moderno; si no está disponible, usa un método alternativo.
         async function copyTextBulletproof(text, inputToSelect = null) {
             let copied = false;
 
@@ -838,12 +693,7 @@
             return copied;
         }
 
-        async function copyShareableLink() {
-            const shareUrl = generateShareUrl();
-            const drawerInput = document.getElementById('drawerShareUrlInput');
-            await copyTextBulletproof(shareUrl, drawerInput);
-        }
-
+        // Abre la ventana para compartir y prueba copiar el enlace automáticamente.
         async function openShareModal() {
             syncShareInputs();
             const modal = document.getElementById('shareModal');
@@ -860,12 +710,14 @@
             }
         }
 
+        // Cierra la ventana para compartir.
         function closeShareModal() {
             const modal = document.getElementById('shareModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
+        // Copia el enlace desde la ventana para compartir y actualiza su aviso de estado.
         async function copyFromModal() {
             const modalInput = document.getElementById('modalShareUrlInput');
             const statusEl = document.getElementById('modalCopyStatus');
@@ -875,6 +727,7 @@
             }
         }
 
+        // Usa el menú para compartir del dispositivo cuando existe; si no, copia el enlace.
         async function triggerNativeShare() {
             const shareUrl = generateShareUrl();
             const shareData = {
@@ -895,10 +748,12 @@
         }
 
         // --- 7. CALENDARIO (.ICS & GOOGLE CALENDAR) ---
+        // Convierte una fecha al formato UTC que esperan los archivos y enlaces de calendario.
         function formatICSDate(date) {
             return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
         }
 
+        // Actualiza el enlace de Google Calendar; la duración predeterminada del evento es de 4 horas.
         function updateGoogleCalendarLink() {
             const start = new Date(eventData.dateTime);
             if (isNaN(start.getTime())) return;
@@ -913,6 +768,7 @@
             document.getElementById('googleCalLink').href = url;
         }
 
+        // Genera y descarga un archivo .ics para importar el evento en una aplicación de calendario.
         function downloadICS() {
             const start = new Date(eventData.dateTime);
             if (isNaN(start.getTime())) return;
@@ -943,6 +799,7 @@
         }
 
         // --- 8. FORMULARIO RSVP ---
+        // Oculta o muestra los campos adicionales según si la persona asistirá.
         function toggleGuestsField(isAttending) {
             const details = document.getElementById('attendingDetails');
             if (isAttending) {
@@ -952,6 +809,7 @@
             }
         }
 
+        // Muestra un resumen de la respuesta en la página. No envía ni almacena estos datos.
         function handleRsvpSubmit(e) {
             e.preventDefault();
             const name = document.getElementById('guestName').value.trim();
@@ -992,12 +850,14 @@
             }
         }
 
+        // Vuelve a mostrar el formulario para que el invitado pueda cambiar su respuesta.
         function resetRsvp() {
             document.getElementById('rsvpSuccess').classList.add('hidden');
             document.getElementById('rsvpForm').classList.remove('hidden');
         }
 
         // --- 9. UTILIDADES VISUALES (Confeti & Toast) ---
+        // Lanza confeti con los colores del tema actual; intensity controla la cantidad de partículas.
         function triggerConfetti(intensity = 0.7) {
             if (typeof confetti !== 'function') return;
             const colors = themes[eventData.theme].confettiColors;
@@ -1011,6 +871,7 @@
         }
 
         let toastTimeout;
+        // Muestra un aviso breve en la parte inferior y lo oculta después de unos segundos.
         function showToast(message) {
             const toast = document.getElementById('toast');
             document.getElementById('toastMessage').textContent = message;
