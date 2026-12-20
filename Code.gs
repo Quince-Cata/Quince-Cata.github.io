@@ -1,4 +1,4 @@
-// Vincula este script a la hoja, ejecuta setup() y configurePhotoUploadFolder_(), y despliega doGet/doPost.
+// Vincula este script a la hoja, ejecuta setup() y configurePhotoUploadFolder(), y despliega doGet/doPost.
 const RESPONSE_SHEET_NAME = 'Respuestas';
 const RESPONSE_HEADERS = [
   'Fecha de recepción',
@@ -134,7 +134,7 @@ function doGet(e) {
   return template.evaluate().setTitle('Compartí tus fotos');
 }
 
-function configurePhotoUploadFolder_() {
+function configurePhotoUploadFolder() {
   const ui = SpreadsheetApp.getUi();
   const response = ui.prompt(
     'Configurar álbum privado de fotos',
