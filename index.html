@@ -162,6 +162,15 @@
             border-color: var(--border-color);
         }
 
+        .form-field {
+            background-color: #e5e7eb;
+        }
+
+        .form-field::placeholder {
+            color: #6b7280;
+            opacity: 1;
+        }
+
         /* Animación flotante sutil */
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
@@ -207,12 +216,10 @@
             </button>
         </div>
     </section>
+    <output id="pageVersion" class="fixed bottom-3 left-3 z-[110] rounded-md border border-white/30 bg-black/65 px-2.5 py-1.5 font-mono text-[10px] tracking-wide text-white/90 pointer-events-none" aria-label="Versión de la página">12d20a</output>
 
     <!-- Barra Superior Flotante (Controles rápidos) -->
     <nav id="quickControls" class="hidden fixed top-4 right-4 z-40 items-center gap-2">
-        <button onclick="triggerConfetti()" title="Lanzar Confeti" class="theme-card p-3 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center justify-center cursor-pointer" aria-label="Lanzar confeti">
-            <i data-lucide="sparkles" class="w-5 h-5 theme-accent-text"></i>
-        </button>
         <button id="musicPlayerToggle" type="button" onclick="toggleMusicPlayback()" title="Pausar música" aria-label="Pausar música" class="hidden theme-card p-3 rounded-full shadow-lg hover:scale-105 transition-transform items-center justify-center cursor-pointer">
             <i id="musicPauseIcon" data-lucide="pause" class="w-5 h-5 theme-accent-text"></i>
             <i id="musicPlayIcon" data-lucide="play" class="hidden w-5 h-5 theme-accent-text"></i>
@@ -364,11 +371,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="guestName" class="block text-sm font-medium mb-1.5">Tu Nombre y Apellido *</label>
-                        <input type="text" id="guestName" required maxlength="120" placeholder="Ej. Martín Gómez" class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all">
+                        <input type="text" id="guestName" required maxlength="120" placeholder="Ej. Martín Gómez" class="form-field w-full rounded-2xl px-4 py-3 border theme-border focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all">
                     </div>
                     <div>
                         <label for="guestId" class="block text-sm font-medium mb-1.5">Cédula de Identidad *</label>
-                        <input type="text" id="guestId" required maxlength="20" autocomplete="off" placeholder="Ej. 12345678" class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all">
+                        <input type="text" id="guestId" required maxlength="20" autocomplete="off" placeholder="Ej. 12345678" class="form-field w-full rounded-2xl px-4 py-3 border theme-border focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all">
                     </div>
                 </div>
 
@@ -416,18 +423,18 @@
                     </div>
                     <div>
                         <label for="dietary" class="block text-sm font-medium mb-1.5">Restricción alimentaria (Opcional)</label>
-                        <input type="text" id="dietary" maxlength="300" placeholder="Ej. Vegetariano, Sin TACC..." class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none">
+                        <input type="text" id="dietary" maxlength="300" placeholder="Ej. Vegetariano, Sin TACC..." class="form-field w-full rounded-2xl px-4 py-3 border theme-border focus:outline-none">
                     </div>
 
                     <div>
                         <label for="songRequest" class="block text-sm font-medium mb-1.5">¿Qué canción no puede faltar? 🎵</label>
-                        <input type="text" id="songRequest" maxlength="200" placeholder="Nombre de la canción o artista" class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none">
+                        <input type="text" id="songRequest" maxlength="200" placeholder="Nombre de la canción o artista" class="form-field w-full rounded-2xl px-4 py-3 border theme-border focus:outline-none">
                     </div>
                 </div>
 
                 <div>
                     <label for="guestMessage" class="block text-sm font-medium mb-1.5">Mensaje para el cumpleañero/a (Opcional)</label>
-                    <textarea id="guestMessage" rows="2" maxlength="1000" placeholder="¡Feliz cumple! Nos vemos pronto..." class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none"></textarea>
+                    <textarea id="guestMessage" rows="2" maxlength="1000" placeholder="¡Feliz cumple! Nos vemos pronto..." class="form-field w-full rounded-2xl px-4 py-3 border theme-border focus:outline-none"></textarea>
                 </div>
 
                 <div class="hidden" aria-hidden="true">
@@ -481,18 +488,18 @@
         // --- 1. CONFIGURACIÓN DE TEMAS ---
         // Colores para cada apariencia. Cambia eventData.theme para elegir uno de estos temas.
         const themes = {
-            gold: {
-                '--bg-main': '#0c0a09',
-                '--bg-card': 'rgba(28, 25, 23, 0.75)',
-                '--bg-card-solid': '#1c1917',
-                '--text-primary': '#fafaf9',
-                '--text-secondary': '#a8a29e',
-                '--accent': '#eab308',
-                '--accent-hover': '#ca8a04',
-                '--accent-text': '#0c0a09',
-                '--border-color': 'rgba(234, 179, 8, 0.25)',
-                '--glow-color': 'rgba(234, 179, 8, 0.18)',
-                confettiColors: ['#eab308', '#fef08a', '#ffffff', '#d97706']
+            lilac: {
+                '--bg-main': '#f6f2fc',
+                '--bg-card': 'rgba(255, 255, 255, 0.88)',
+                '--bg-card-solid': '#ffffff',
+                '--text-primary': '#2e1065',
+                '--text-secondary': '#6b21a8',
+                '--accent': '#9333ea',
+                '--accent-hover': '#7e22ce',
+                '--accent-text': '#ffffff',
+                '--border-color': 'rgba(147, 51, 234, 0.2)',
+                '--glow-color': 'rgba(192, 132, 252, 0.24)',
+                confettiColors: ['#c084fc', '#e9d5ff', '#f472b6', '#fde047']
             },
             pastel: {
                 '--bg-main': '#fff1f2',
@@ -506,123 +513,6 @@
                 '--border-color': 'rgba(225, 29, 72, 0.2)',
                 '--glow-color': 'rgba(251, 113, 133, 0.25)',
                 confettiColors: ['#fb7185', '#f472b6', '#fcd34d', '#a78bfa']
-            },
-            neon: {
-                '--bg-main': '#090514',
-                '--bg-card': 'rgba(24, 16, 48, 0.78)',
-                '--bg-card-solid': '#181030',
-                '--text-primary': '#f8fafc',
-                '--text-secondary': '#cbd5e1',
-                '--accent': '#d946ef',
-                '--accent-hover': '#c026d3',
-                '--accent-text': '#ffffff',
-                '--border-color': 'rgba(217, 70, 239, 0.35)',
-                '--glow-color': 'rgba(192, 38, 211, 0.25)',
-                confettiColors: ['#d946ef', '#06b6d4', '#8b5cf6', '#facc15']
-            },
-            ocean: {
-                '--bg-main': '#06141d',
-                '--bg-card': 'rgba(12, 36, 52, 0.78)',
-                '--bg-card-solid': '#0c2434',
-                '--text-primary': '#f0f9ff',
-                '--text-secondary': '#bae6fd',
-                '--accent': '#38bdf8',
-                '--accent-hover': '#0ea5e9',
-                '--accent-text': '#06141d',
-                '--border-color': 'rgba(56, 189, 248, 0.28)',
-                '--glow-color': 'rgba(14, 165, 233, 0.2)',
-                confettiColors: ['#38bdf8', '#7dd3fc', '#fde047', '#ffffff']
-            },
-            emerald: {
-                '--bg-main': '#06130f',
-                '--bg-card': 'rgba(13, 38, 30, 0.78)',
-                '--bg-card-solid': '#0d261e',
-                '--text-primary': '#f0fdf4',
-                '--text-secondary': '#a7f3d0',
-                '--accent': '#34d399',
-                '--accent-hover': '#10b981',
-                '--accent-text': '#06130f',
-                '--border-color': 'rgba(52, 211, 153, 0.25)',
-                '--glow-color': 'rgba(16, 185, 129, 0.2)',
-                confettiColors: ['#34d399', '#a7f3d0', '#fde68a', '#ffffff']
-            },
-            midnight: {
-                '--bg-main': '#070b19',
-                '--bg-card': 'rgba(15, 23, 42, 0.8)',
-                '--bg-card-solid': '#0f172a',
-                '--text-primary': '#f8fafc',
-                '--text-secondary': '#cbd5e1',
-                '--accent': '#fbbf24',
-                '--accent-hover': '#f59e0b',
-                '--accent-text': '#070b19',
-                '--border-color': 'rgba(251, 191, 36, 0.25)',
-                '--glow-color': 'rgba(56, 189, 248, 0.16)',
-                confettiColors: ['#fbbf24', '#38bdf8', '#e2e8f0', '#f59e0b']
-            },
-            burgundy: {
-                '--bg-main': '#16070c',
-                '--bg-card': 'rgba(42, 13, 24, 0.8)',
-                '--bg-card-solid': '#2a0d18',
-                '--text-primary': '#fdf2f4',
-                '--text-secondary': '#fbcfe8',
-                '--accent': '#f472b6',
-                '--accent-hover': '#ec4899',
-                '--accent-text': '#16070c',
-                '--border-color': 'rgba(244, 114, 182, 0.28)',
-                '--glow-color': 'rgba(236, 72, 153, 0.2)',
-                confettiColors: ['#f472b6', '#fbcfe8', '#fde68a', '#ffffff']
-            },
-            citrus: {
-                '--bg-main': '#0b0e0a',
-                '--bg-card': 'rgba(22, 28, 20, 0.8)',
-                '--bg-card-solid': '#161c14',
-                '--text-primary': '#f7fee7',
-                '--text-secondary': '#d9f99d',
-                '--accent': '#a3e635',
-                '--accent-hover': '#84cc16',
-                '--accent-text': '#0b0e0a',
-                '--border-color': 'rgba(163, 230, 53, 0.28)',
-                '--glow-color': 'rgba(132, 204, 22, 0.18)',
-                confettiColors: ['#a3e635', '#fef08a', '#38bdf8', '#ffffff']
-            },
-            sage: {
-                '--bg-main': '#091410',
-                '--bg-card': 'rgba(18, 38, 30, 0.8)',
-                '--bg-card-solid': '#12261e',
-                '--text-primary': '#f2fbf6',
-                '--text-secondary': '#b7e4cc',
-                '--accent': '#6ee7b7',
-                '--accent-hover': '#34d399',
-                '--accent-text': '#091410',
-                '--border-color': 'rgba(110, 231, 183, 0.25)',
-                '--glow-color': 'rgba(110, 231, 183, 0.18)',
-                confettiColors: ['#6ee7b7', '#b7e4cc', '#fde68a', '#ffffff']
-            },
-            sunset: {
-                '--bg-main': '#180b08',
-                '--bg-card': 'rgba(45, 20, 14, 0.8)',
-                '--bg-card-solid': '#2d140e',
-                '--text-primary': '#fff7ed',
-                '--text-secondary': '#fed7aa',
-                '--accent': '#fb923c',
-                '--accent-hover': '#f97316',
-                '--accent-text': '#180b08',
-                '--border-color': 'rgba(251, 146, 60, 0.28)',
-                '--glow-color': 'rgba(251, 146, 60, 0.22)',
-                confettiColors: ['#fb923c', '#f472b6', '#fde047', '#ffffff']
-            },
-            plum: {
-                '--bg-main': '#12071a',
-                '--bg-card': 'rgba(36, 14, 52, 0.8)',
-                '--bg-card-solid': '#240e34',
-                '--text-primary': '#faf5ff',
-                '--text-secondary': '#e9d5ff',
-                '--accent': '#c084fc',
-                '--accent-hover': '#a855f7',
-                '--accent-text': '#12071a',
-                '--border-color': 'rgba(192, 132, 252, 0.28)',
-                '--glow-color': 'rgba(168, 85, 247, 0.2)',
-                confettiColors: ['#c084fc', '#e9d5ff', '#f9a8d4', '#fde68a']
             },
             porcelain: {
                 '--bg-main': '#f4f7fb',
@@ -640,17 +530,8 @@
         };
 
         const themeLabels = {
-            gold: 'Dorado',
             pastel: 'Pastel',
-            neon: 'Neón',
-            ocean: 'Océano',
-            emerald: 'Esmeralda',
-            burgundy: 'Borgundy',
-            citrus: 'Cítrico',
-            sage: 'Salvia',
-            sunset: 'Atardecer',
-            plum: 'Ciruela',
-            midnight: 'Medianoche',
+            lilac: 'Lila claro',
             porcelain: 'Porcelana'
             
         };
@@ -662,7 +543,7 @@
 
         let eventData = {
             // Cambia theme por una clave definida en themes; las demás propiedades definen los datos del evento.
-            theme: 'pastel',
+            theme: 'lilac',
             tag: '¡Estás Invitado a Celebrar!',
             name: 'Catarina',
             message: 'Hay momentos en la vida que merecen ser celebrados a lo grande, y no sería lo mismo sin ti. Ven a brindar, bailar y compartir una noche inolvidable.',
@@ -709,11 +590,6 @@
             }
             document.getElementById('enterInvitationButton').addEventListener('click', enterInvitation);
             startCountdown();
-
-            // Lanzar confeti sutil de bienvenida
-            setTimeout(() => {
-                triggerConfetti(0.5);
-            }, 600);
         });
 
         // Carga los datos personalizados incluidos en el parámetro "d" de un enlace compartido.
