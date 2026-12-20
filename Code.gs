@@ -5,6 +5,16 @@ const RESPONSE_HEADERS = [
   'Nombre',
   'Cédula de identidad',
   'Asistencia',
+  '¿Va en bus?',
+  'Restricción alimentaria',
+  'Canción sugerida',
+  'Mensaje'
+];
+const PREVIOUS_RESPONSE_HEADERS = [
+  'Fecha de recepción',
+  'Nombre',
+  'Cédula de identidad',
+  'Asistencia',
   'Restricción alimentaria',
   'Canción sugerida',
   'Mensaje'
@@ -47,6 +57,27 @@ function setup() {
         row[1],
         '',
         row[2],
+        '',
+        row[4],
+        row[5],
+        row[6]
+      ]);
+
+      sheet.getRange(1, 1, 1, RESPONSE_HEADERS.length).setValues([RESPONSE_HEADERS]);
+      if (updatedRows.length > 0) {
+        sheet.getRange(2, 1, updatedRows.length, RESPONSE_HEADERS.length).setValues(updatedRows);
+      }
+    } else if (sameHeaders_(currentHeaders, PREVIOUS_RESPONSE_HEADERS)) {
+      const lastRow = sheet.getLastRow();
+      const previousRows = lastRow > 1
+        ? sheet.getRange(2, 1, lastRow - 1, lastColumn).getValues()
+        : [];
+      const updatedRows = previousRows.map(row => [
+        row[0],
+        row[1],
+        row[2],
+        row[3],
+        '',
         row[4],
         row[5],
         row[6]
@@ -84,9 +115,14 @@ function doPost(e) {
       throw new Error('Opción de asistencia inválida.');
     }
 
+    let bus = '';
     let dietary = '';
     let song = '';
     if (attendance === 'yes') {
+      bus = readText_(params, 'bus', 3, true);
+      if (bus !== 'yes' && bus !== 'no') {
+        throw new Error('Opción de transporte inválida.');
+      }
       dietary = readText_(params, 'dietary', 300, false);
       song = readText_(params, 'songRequest', 200, false);
     }
@@ -109,6 +145,7 @@ function doPost(e) {
         asPlainText_(name),
         asPlainText_(guestId),
         attendance === 'yes' ? 'Sí' : 'No',
+        bus === 'yes' ? 'Sí' : bus === 'no' ? 'No' : '',
         asPlainText_(dietary),
         asPlainText_(song),
         asPlainText_(message)

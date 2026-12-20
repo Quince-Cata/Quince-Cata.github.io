@@ -4,11 +4,9 @@
     <!--
         GUIA RAPIDA PARA EDITAR:
         - Los datos iniciales del cumpleaños se cambian en el objeto eventData, en el script del final.
-        - En musicUrl puedes pegar una playlist de Spotify o YouTube, o una playlist/álbum de YouTube Music.
-          Los álbumes de YouTube Music compartidos con list=OLAK... también se reproducen.
-          En YouTube el volumen inicia al 50 %; Spotify requiere ajuste manual en su reproductor.
-          Se intenta iniciar la reproducción automáticamente, aunque algunos navegadores pueden bloquearla.
-        - Para abrir herramientas de prueba, agrega ?dev=1 a la URL; desde Música puedes probar enlaces sin cambiar musicUrl.
+        - La canción de la invitación es cancion.mp3 en la raíz del sitio; para cambiarla, reemplaza ese archivo manteniendo el nombre.
+          Se intenta iniciar automáticamente, pero algunos navegadores requieren que el invitado toque Música y luego Play.
+        - Para abrir herramientas de prueba, agrega ?dev=1 a la URL.
         - Para guardar confirmaciones, configura RSVP_WEB_APP_URL con la URL desplegada de Code.gs.
         - Los colores se definen en themes; los textos fijos están en el HTML.
         - Los estilos usan Tailwind y las funciones visuales requieren conexión para cargar las librerías externas.
@@ -161,23 +159,9 @@
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
         </div>
-        <p class="theme-secondary-text text-xs mb-3">Se intentará iniciar la música al cargar, pero el navegador puede bloquearlo. Si no suena, abre Música y pulsa Play.</p>
-        <div id="musicPreviewControls" class="hidden border-t theme-border pt-3 mb-3">
-            <p class="theme-secondary-text text-xs mb-2">Vista previa temporal: no modifica la música predeterminada. Acepta playlists de Spotify o YouTube y playlists o álbumes de YouTube Music.</p>
-            <form class="space-y-2" onsubmit="previewMusicFromInput(event)">
-                <label for="musicPreviewUrl" class="block text-xs font-semibold">Probar otro enlace de música</label>
-                <input id="musicPreviewUrl" type="url" required placeholder="Spotify, YouTube o YouTube Music" class="w-full rounded-xl px-3 py-2 bg-black/20 border theme-border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                <div class="flex items-center gap-2">
-                    <button type="submit" class="theme-btn-primary rounded-xl px-3 py-2 text-sm font-bold">Probar</button>
-                    <button type="button" onclick="resetMusicPreview()" class="theme-btn-outline rounded-xl px-3 py-2 text-xs font-semibold">Usar la predeterminada</button>
-                </div>
-                <p id="musicPreviewError" class="hidden text-xs text-rose-400" role="alert"></p>
-            </form>
-        </div>
-        <div id="musicPlayer" class="hidden w-full rounded-2xl"></div>
-        <p id="musicPlayerVolumeNote" class="hidden text-center text-xs theme-secondary-text mt-2" role="status"></p>
-        <p id="musicPlayerEmpty" class="hidden text-center text-sm theme-secondary-text mt-3">No hay una playlist o álbum predeterminado configurado.</p>
-        <p id="musicPlayerError" class="hidden text-center text-sm text-rose-400 mt-3" role="status"></p>
+        <p class="theme-secondary-text text-xs mb-3">Se intentará iniciar la canción al abrir la invitación. Si el navegador bloquea el autoplay, toca Música y luego Play.</p>
+        <audio id="musicAudio" src="cancion.mp3" preload="auto" loop controls aria-label="Reproductor de canción de la invitación" class="w-full"></audio>
+        <p id="musicPlayerStatus" class="text-center text-xs theme-secondary-text mt-2" role="status"></p>
     </aside>
 
     <aside id="themePreviewPanel" class="hidden fixed top-16 right-4 z-50 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-stone-900/95 text-stone-100 border border-stone-700 p-4 shadow-2xl">
@@ -338,6 +322,25 @@
                 <!-- Campos condicionales si asiste -->
                 <div id="attendingDetails" class="space-y-5 transition-all">
                     <div>
+                        <label class="block text-sm font-medium mb-2">¿Vas a ir en bus? *</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="bus" value="yes" required class="peer sr-only">
+                                <div class="p-3.5 rounded-2xl border theme-border bg-black/15 peer-checked:border-amber-400 peer-checked:bg-amber-400/15 flex items-center justify-center gap-2 font-semibold text-sm transition-all">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 theme-accent-text"></i>
+                                    Sí, voy en bus
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="bus" value="no" class="peer sr-only">
+                                <div class="p-3.5 rounded-2xl border theme-border bg-black/15 peer-checked:border-stone-400 peer-checked:bg-stone-500/20 flex items-center justify-center gap-2 font-semibold text-sm transition-all">
+                                    <i data-lucide="x-circle" class="w-4 h-4 theme-secondary-text"></i>
+                                    No, voy por mi cuenta
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
                         <label for="dietary" class="block text-sm font-medium mb-1.5">Restricción alimentaria (Opcional)</label>
                         <input type="text" id="dietary" maxlength="300" placeholder="Ej. Vegetariano, Sin TACC..." class="w-full rounded-2xl px-4 py-3 bg-black/20 border theme-border focus:outline-none">
                     </div>
@@ -400,7 +403,6 @@
     <script>
         // Pega aquí la URL terminada en /exec de la aplicación web de Google Apps Script.
         const RSVP_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyUts8KOO-XMdFrLoIV62R2ctEyLRL4Yy7Hrm0xfmto_rcTEc9afPmfeLer21Tr38w-/exec';
-        const YOUTUBE_DEFAULT_VOLUME = 50;
 
         // --- 1. CONFIGURACIÓN DE TEMAS ---
         // Colores para cada apariencia. Cambia eventData.theme para elegir uno de estos temas.
@@ -594,34 +596,31 @@
             placeName: 'Lugar de la fiesta',
             address: 'Dirrecion del lugar',
             mapUrl: 'https://maps.app.goo.gl/vj2D37K6iygHzaiB7',
-            dressCode: 'Elegante Sport',
-            musicUrl: 'https://music.youtube.com/playlist?list=OLAK5uy_mySk_EwTc3wfuyAPYXS-3Ofu8C5OvI1q0&si=iwU5NeN45QBagaFY&drli=1' // Playlist Spotify/YouTube o playlist/álbum de YouTube Music.
+            dressCode: 'Elegante Sport'
         };
 
         let countdownInterval = null;
-        let isDeveloperMode = false;
-        let musicPreviewUrl = null;
-        let youtubeIframeApiPromise = null;
-        let spotifyIframeApiPromise = null;
-        let spotifyIframeApi = null;
-        let youtubePlayer = null;
-        let spotifyController = null;
-        let musicPlayerRenderVersion = 0;
-        let currentMusicUrl = null;
-        let currentMusicEmbed = null;
-        let mountedMusicUrl = null;
 
         // --- 3. INICIALIZACIÓN ---
         // Prepara iconos y datos; carga valores del enlace si existen y dibuja la invitación al abrir la página.
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             loadFromUrlParams();
-            isDeveloperMode = new URLSearchParams(window.location.search).get('dev') === '1';
             const previewTheme = initializeThemePreview();
             setTheme(previewTheme || eventData.theme);
             renderInvitation();
             renderMusicPlayer();
-            mountMusicPlayer(currentMusicEmbed, musicPlayerRenderVersion, true);
+            const musicAudio = document.getElementById('musicAudio');
+            musicAudio.addEventListener('error', showMusicPlayerError);
+            musicAudio.addEventListener('play', () => {
+                document.getElementById('musicPlayerStatus').textContent = 'Reproduciendo la canción.';
+            });
+            musicAudio.addEventListener('pause', () => {
+                if (!musicAudio.ended) {
+                    document.getElementById('musicPlayerStatus').textContent = 'Canción pausada.';
+                }
+            });
+            playMusic();
             startCountdown();
 
             // Lanzar confeti sutil de bienvenida
@@ -667,8 +666,6 @@
             const toggle = document.getElementById('themePreviewToggle');
             toggle.classList.remove('hidden');
             toggle.classList.add('flex');
-            document.getElementById('musicPreviewControls').classList.remove('hidden');
-
             const options = document.getElementById('themePreviewOptions');
             Object.keys(themes).forEach(themeKey => {
                 const button = document.createElement('button');
@@ -737,23 +734,7 @@
                 document.getElementById('themePreviewPanel').classList.add('hidden');
                 document.getElementById('themePreviewToggle').setAttribute('aria-expanded', 'false');
                 panel.classList.remove('hidden');
-                if (youtubePlayer) {
-                    try {
-                        youtubePlayer.playVideo();
-                    } catch (error) {
-                        console.error('No se pudo reintentar YouTube desde el botón Música.', error);
-                        showMusicPlayerError('Pulsa Play dentro del reproductor para iniciar la música.');
-                    }
-                } else if (spotifyController) {
-                    try {
-                        spotifyController.play();
-                    } catch (error) {
-                        console.error('No se pudo reintentar Spotify desde el botón Música.', error);
-                        showMusicPlayerError('Pulsa Play dentro del reproductor para iniciar la música.');
-                    }
-                } else {
-                    mountMusicPlayer(currentMusicEmbed, musicPlayerRenderVersion, true);
-                }
+                playMusic();
             } else {
                 panel.classList.add('hidden');
             }
@@ -796,311 +777,38 @@
             document.getElementById('displayDressCode').textContent = eventData.dressCode;
         }
 
-        function getMusicEmbed(musicUrl) {
-            if (musicUrl === '' || musicUrl === null || musicUrl === undefined) return null;
-            if (typeof musicUrl !== 'string') {
-                return { error: 'El enlace de música debe ser texto.' };
-            }
-            if (!musicUrl.trim()) return null;
-
-            let url;
-            try {
-                url = new URL(musicUrl.trim());
-            } catch (error) {
-                return { error: 'El enlace de música no es válido.' };
-            }
-
-            if (url.protocol !== 'https:') {
-                return { error: 'El enlace de música debe comenzar con https://.' };
-            }
-
-            if (url.hostname === 'open.spotify.com') {
-                const match = url.pathname.match(/^\/(?:embed\/)?playlist\/([A-Za-z0-9]+)\/?$/);
-                if (match) {
-                    return {
-                        provider: 'Spotify',
-                        title: 'Playlist de Spotify',
-                        src: `https://open.spotify.com/embed/playlist/${match[1]}`,
-                        height: 352
-                    };
-                }
-            }
-
-            const youtubeHosts = [
-                'youtube.com',
-                'www.youtube.com',
-                'music.youtube.com',
-                'm.youtube.com',
-                'youtu.be'
-            ];
-            const listId = youtubeHosts.includes(url.hostname) ? url.searchParams.get('list') : '';
-            if (listId && /^[A-Za-z0-9_-]+$/.test(listId)) {
-                const isAlbum = /^OLAK/i.test(listId);
-                return {
-                    provider: 'YouTube',
-                    title: isAlbum ? 'Álbum de YouTube Music' : 'Playlist de YouTube',
-                    src: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}`,
-                    listId,
-                    height: 315
-                };
-            }
-
-            return {
-                error: 'Usa una playlist de Spotify o YouTube, o una playlist o álbum de YouTube Music.'
-            };
-        }
-
         function renderMusicPlayer() {
             const toggle = document.getElementById('musicPlayerToggle');
-            const playerContainer = document.getElementById('musicPlayer');
-            const emptyMessage = document.getElementById('musicPlayerEmpty');
-            const errorMessage = document.getElementById('musicPlayerError');
-            const volumeNote = document.getElementById('musicPlayerVolumeNote');
-            const musicUrl = musicPreviewUrl === null ? eventData.musicUrl : musicPreviewUrl;
-            const embed = getMusicEmbed(musicUrl);
-            const showPlayer = Boolean(embed) || isDeveloperMode;
-            const sourceChanged = musicUrl !== currentMusicUrl;
-
-            if (sourceChanged) {
-                musicPlayerRenderVersion += 1;
-                if (youtubePlayer) youtubePlayer.destroy();
-                if (spotifyController) spotifyController.destroy();
-                youtubePlayer = null;
-                spotifyController = null;
-                playerContainer.replaceChildren();
-                playerContainer.classList.add('hidden');
-                mountedMusicUrl = null;
-                currentMusicUrl = musicUrl;
-                currentMusicEmbed = embed;
-                errorMessage.classList.add('hidden');
-                errorMessage.textContent = '';
-                volumeNote.classList.add('hidden');
-                volumeNote.textContent = '';
-            }
-
-            toggle.classList.toggle('hidden', !showPlayer);
-            toggle.classList.toggle('flex', showPlayer);
-            emptyMessage.classList.toggle('hidden', Boolean(embed) || !isDeveloperMode);
-
-            if (!embed) return;
-            if (embed.error) {
-                errorMessage.textContent = embed.error;
-                errorMessage.classList.remove('hidden');
-                console.warn(`No se pudo cargar musicUrl: ${embed.error}`);
-                return;
-            }
-
-            if (!document.getElementById('musicPlayerPanel').classList.contains('hidden')) {
-                mountMusicPlayer(embed, musicPlayerRenderVersion, true);
-            }
+            toggle.classList.remove('hidden');
+            toggle.classList.add('flex');
         }
 
-        function loadYouTubeIframeApi() {
-            if (window.YT && typeof window.YT.Player === 'function') {
-                return Promise.resolve(window.YT);
-            }
-            if (youtubeIframeApiPromise) return youtubeIframeApiPromise;
+        function playMusic() {
+            const audio = document.getElementById('musicAudio');
+            const status = document.getElementById('musicPlayerStatus');
 
-            youtubeIframeApiPromise = new Promise((resolve, reject) => {
-                window.onYouTubeIframeAPIReady = () => {
-                    if (window.YT && typeof window.YT.Player === 'function') {
-                        resolve(window.YT);
-                    } else {
-                        reject(new Error('La API de YouTube no quedó disponible.'));
-                    }
-                };
-
-                const script = document.createElement('script');
-                script.src = 'https://www.youtube.com/iframe_api';
-                script.async = true;
-                script.onerror = () => reject(new Error('No se pudo cargar la API de YouTube.'));
-                document.head.appendChild(script);
-            });
-
-            return youtubeIframeApiPromise;
-        }
-
-        function loadSpotifyIframeApi() {
-            if (spotifyIframeApi) return Promise.resolve(spotifyIframeApi);
-            if (spotifyIframeApiPromise) return spotifyIframeApiPromise;
-
-            spotifyIframeApiPromise = new Promise((resolve, reject) => {
-                window.onSpotifyIframeApiReady = IFrameAPI => {
-                    spotifyIframeApi = IFrameAPI;
-                    resolve(IFrameAPI);
-                };
-
-                const script = document.createElement('script');
-                script.src = 'https://open.spotify.com/embed/iframe-api/v1';
-                script.async = true;
-                script.onerror = () => reject(new Error('No se pudo cargar la API de Spotify.'));
-                document.head.appendChild(script);
-            });
-
-            return spotifyIframeApiPromise;
-        }
-
-        function createMusicIframe(embed) {
-            const iframe = document.createElement('iframe');
-            iframe.title = embed.title;
-            iframe.className = 'w-full rounded-2xl';
-            iframe.width = '100%';
-            iframe.height = String(embed.height);
-            iframe.loading = 'lazy';
-            iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-            iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-            iframe.src = embed.src;
-            return iframe;
-        }
-
-        function showMusicPlayerError(message) {
-            const errorMessage = document.getElementById('musicPlayerError');
-            errorMessage.textContent = message;
-            errorMessage.classList.remove('hidden');
-        }
-
-        function mountMusicPlayer(embed, renderVersion, attemptAutoplay = false) {
-            if (!embed || embed.error || mountedMusicUrl === currentMusicUrl) return;
-
-            const playerContainer = document.getElementById('musicPlayer');
-            const volumeNote = document.getElementById('musicPlayerVolumeNote');
-            mountedMusicUrl = currentMusicUrl;
-            playerContainer.classList.remove('hidden');
-
-            if (embed.provider === 'Spotify') {
-                volumeNote.textContent = 'Spotify controla el volumen desde su reproductor. Si no inició, pulsa Play.';
-                volumeNote.classList.remove('hidden');
-                const mount = document.createElement('div');
-                playerContainer.replaceChildren(mount);
-
-                loadSpotifyIframeApi().then(IFrameAPI => {
-                    if (renderVersion !== musicPlayerRenderVersion || !mount.isConnected) return;
-
-                    IFrameAPI.createController(mount, {
-                        url: embed.src,
-                        width: '100%',
-                        height: String(embed.height)
-                    }, controller => {
-                        if (renderVersion !== musicPlayerRenderVersion) {
-                            controller.destroy();
-                            return;
-                        }
-                        spotifyController = controller;
-                        controller.addListener('ready', () => {
-                            if (renderVersion !== musicPlayerRenderVersion || !attemptAutoplay) return;
-                            try {
-                                controller.play();
-                            } catch (error) {
-                                console.error('No se pudo iniciar Spotify automáticamente.', error);
-                                showMusicPlayerError('Si Spotify no comenzó, pulsa Play en su reproductor.');
-                            }
-                        });
-                    });
+            try {
+                audio.play().then(() => {
+                    status.textContent = 'Reproduciendo la canción.';
                 }).catch(error => {
-                    if (renderVersion !== musicPlayerRenderVersion) return;
-                    console.error('No se pudo iniciar el reproductor de Spotify.', error);
-                    playerContainer.replaceChildren(createMusicIframe(embed));
-                    showMusicPlayerError('No se pudo intentar la reproducción automática. Pulsa Play en Spotify.');
-                });
-                return;
-            }
-
-            volumeNote.textContent = `El volumen de YouTube se fija en ${YOUTUBE_DEFAULT_VOLUME} %.`;
-            volumeNote.classList.remove('hidden');
-            const mount = document.createElement('div');
-            playerContainer.replaceChildren(mount);
-
-            loadYouTubeIframeApi().then(YT => {
-                if (renderVersion !== musicPlayerRenderVersion || !mount.isConnected) return;
-
-                const playerVars = {
-                    listType: 'playlist',
-                    list: embed.listId,
-                    playsinline: 1
-                };
-                if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-                    playerVars.origin = window.location.origin;
-                }
-
-                youtubePlayer = new YT.Player(mount, {
-                    width: Math.max(playerContainer.clientWidth, 200),
-                    height: embed.height,
-                    playerVars,
-                    events: {
-                        onReady: event => {
-                            if (renderVersion !== musicPlayerRenderVersion) {
-                                event.target.destroy();
-                                return;
-                            }
-                            const iframe = event.target.getIframe();
-                            iframe.title = embed.title;
-                            iframe.classList.add('w-full', 'rounded-2xl');
-                            iframe.style.width = '100%';
-                            try {
-                                event.target.setVolume(YOUTUBE_DEFAULT_VOLUME);
-                            } catch (error) {
-                                console.error('No se pudo fijar el volumen de YouTube.', error);
-                                volumeNote.textContent = 'Ajusta el volumen manualmente desde YouTube.';
-                                showMusicPlayerError('No se pudo fijar el volumen al 50 %. Ajusta el volumen desde YouTube.');
-                            }
-                            if (attemptAutoplay) {
-                                try {
-                                    event.target.playVideo();
-                                } catch (error) {
-                                    console.warn('El navegador pudo bloquear el inicio automático de YouTube.', error);
-                                    volumeNote.textContent = 'Si YouTube no comenzó, pulsa Play en el reproductor.';
-                                }
-                            }
-                        },
-                        onAutoplayBlocked: () => {
-                            if (renderVersion !== musicPlayerRenderVersion) return;
-                            volumeNote.textContent = 'El navegador bloqueó el inicio automático. Abre Música y pulsa Play.';
-                            showToast('El navegador bloqueó la reproducción automática. Toca Música para volver a intentar.');
-                        },
-                        onError: event => {
-                            if (renderVersion !== musicPlayerRenderVersion) return;
-                            console.error(`YouTube no pudo cargar la playlist (código ${event.data}).`);
-                            showMusicPlayerError(`YouTube no pudo cargar la playlist (código ${event.data}).`);
-                        }
+                    if (error.name === 'NotAllowedError') {
+                        status.textContent = 'El navegador bloqueó el inicio automático. Toca Play para escuchar.';
+                        return;
                     }
+
+                    console.error('No se pudo reproducir la canción.', error);
+                    status.textContent = 'No se pudo reproducir la canción. Comprueba el archivo de audio.';
                 });
-            }).catch(error => {
-                if (renderVersion !== musicPlayerRenderVersion) return;
-                console.error('No se pudo iniciar el control de volumen de YouTube.', error);
-                playerContainer.replaceChildren(createMusicIframe(embed));
-                volumeNote.textContent = 'Ajusta el volumen manualmente desde YouTube.';
-                showMusicPlayerError('No se pudo intentar la reproducción automática. Pulsa Play en YouTube.');
-            });
-        }
-
-        function previewMusicFromInput(event) {
-            event.preventDefault();
-            if (!isDeveloperMode) return;
-
-            const input = document.getElementById('musicPreviewUrl');
-            const errorMessage = document.getElementById('musicPreviewError');
-            const candidateUrl = input.value.trim();
-            const embed = getMusicEmbed(candidateUrl);
-
-            if (!embed || embed.error) {
-                errorMessage.textContent = embed ? embed.error : 'Pega un enlace de música compatible para probarlo.';
-                errorMessage.classList.remove('hidden');
-                return;
+            } catch (error) {
+                console.error('No se pudo iniciar el reproductor de música.', error);
+                status.textContent = 'No se pudo reproducir la canción. Comprueba el archivo de audio.';
             }
-
-            musicPreviewUrl = candidateUrl;
-            errorMessage.classList.add('hidden');
-            errorMessage.textContent = '';
-            renderMusicPlayer();
         }
 
-        function resetMusicPreview() {
-            if (!isDeveloperMode) return;
-
-            musicPreviewUrl = null;
-            document.getElementById('musicPreviewUrl').value = '';
-            document.getElementById('musicPreviewError').classList.add('hidden');
-            renderMusicPlayer();
+        function showMusicPlayerError() {
+            const status = document.getElementById('musicPlayerStatus');
+            status.textContent = 'No se pudo cargar cancion.mp3. Comprueba que el archivo esté junto a index.html.';
+            console.error('No se pudo cargar el archivo local cancion.mp3.');
         }
 
         // --- 5. CUENTA REGRESIVA ---
@@ -1181,6 +889,7 @@
         // Oculta o muestra los campos adicionales según si la persona asistirá.
         function toggleGuestsField(isAttending) {
             const details = document.getElementById('attendingDetails');
+            document.querySelector('input[name="bus"]').required = isAttending;
             if (isAttending) {
                 details.classList.remove('hidden');
             } else {
@@ -1197,6 +906,7 @@
                 guestName: name,
                 guestId: document.getElementById('guestId').value.trim(),
                 attendance: attendance,
+                bus: attendance === 'yes' ? document.querySelector('input[name="bus"]:checked').value : '',
                 dietary: attendance === 'yes' ? document.getElementById('dietary').value.trim() : '',
                 songRequest: attendance === 'yes' ? document.getElementById('songRequest').value.trim() : '',
                 guestMessage: document.getElementById('guestMessage').value.trim(),
@@ -1335,6 +1045,7 @@
             };
 
             if (data.attendance === 'yes') {
+                addSummaryItem('Transporte', data.bus === 'yes' ? 'Irás en bus' : 'Irás por tu cuenta');
                 addSummaryItem('Alimentación', data.dietary);
                 addSummaryItem('Canción sugerida', data.songRequest ? `🎵 ${data.songRequest}` : '');
                 addSummaryItem('Tu mensaje', msg ? `"${msg}"` : '');
