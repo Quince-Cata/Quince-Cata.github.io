@@ -5,7 +5,7 @@
         GUIA RAPIDA PARA EDITAR:
         - Los datos iniciales del cumpleaños se cambian en el objeto eventData, en el script del final.
         - La canción de la invitación es cancion.mp3 en la raíz del sitio; para cambiarla, reemplaza ese archivo manteniendo el nombre.
-          Se intenta iniciar automáticamente; si el navegador lo bloquea, comenzará con el primer toque o clic en la invitación.
+        - La foto inicial es portada.jpg en la raíz del sitio; para cambiarla, reemplaza ese archivo manteniendo el nombre.
         - Las fotos se reciben en una carpeta privada de Drive mediante el formulario de Apps Script.
         - Para abrir herramientas de prueba, agrega ?dev=1 a la URL.
         - Para guardar confirmaciones, configura RSVP_WEB_APP_URL con la URL desplegada de Code.gs.
@@ -65,6 +65,58 @@
             color: var(--text-primary);
             transition: background-color 0.4s ease, color 0.4s ease;
             overflow-x: hidden;
+        }
+
+        body.entry-locked {
+            overflow: hidden;
+        }
+
+        .entry-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            overflow: hidden;
+            background: linear-gradient(145deg, #1c1917, #4c0519);
+            opacity: 1;
+            transition: opacity 0.65s ease;
+        }
+
+        .entry-screen--leaving {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .entry-cover-image,
+        .entry-cover-shade {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .entry-cover-image {
+            object-fit: cover;
+        }
+
+        .entry-cover-shade {
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 30%, rgba(0, 0, 0, 0.72) 100%);
+        }
+
+        .entry-cover-content {
+            position: absolute;
+            right: 1.5rem;
+            bottom: max(2rem, env(safe-area-inset-bottom));
+            left: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .entry-screen {
+                transition: none;
+            }
         }
 
         .theme-card {
@@ -137,18 +189,33 @@
         }
     </style>
 </head>
-<body class="font-sans antialiased min-h-screen relative selection:bg-amber-500/30">
+<body class="font-sans antialiased min-h-screen relative selection:bg-amber-500/30 entry-locked">
 
     <!-- Fondo ambiental animado -->
     <div class="fixed inset-0 ambient-glow pointer-events-none z-0"></div>
 
+    <section id="entryScreen" class="entry-screen" role="dialog" aria-modal="true" aria-label="Portada de la invitación">
+        <img id="entryCoverImage" src="portada.jpg" alt="Foto de portada de la invitación" class="entry-cover-image">
+        <div class="entry-cover-shade"></div>
+        <div class="entry-cover-content">
+            <p id="entryCoverSetupNote" class="hidden rounded-xl bg-black/70 px-4 py-2 text-center text-sm text-white" role="status">
+                Agregá el archivo portada.jpg junto a index.html para mostrar la foto de portada.
+            </p>
+            <button id="enterInvitationButton" type="button" class="inline-flex min-w-44 items-center justify-center gap-2 rounded-full px-8 py-4 text-base font-bold shadow-xl theme-btn-primary">
+                <span>Ingresar</span>
+                <i data-lucide="arrow-right" class="h-5 w-5"></i>
+            </button>
+        </div>
+    </section>
+
     <!-- Barra Superior Flotante (Controles rápidos) -->
-    <nav class="fixed top-4 right-4 z-40 flex items-center gap-2">
+    <nav id="quickControls" class="hidden fixed top-4 right-4 z-40 items-center gap-2">
         <button onclick="triggerConfetti()" title="Lanzar Confeti" class="theme-card p-3 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center justify-center cursor-pointer" aria-label="Lanzar confeti">
             <i data-lucide="sparkles" class="w-5 h-5 theme-accent-text"></i>
         </button>
-        <button id="musicPlayerToggle" type="button" onclick="toggleMusicPlayer()" title="Música" aria-label="Abrir reproductor de música" aria-controls="musicPlayerPanel" aria-expanded="false" class="hidden theme-card p-3 rounded-full shadow-lg hover:scale-105 transition-transform items-center justify-center cursor-pointer">
-            <i data-lucide="music-2" class="w-5 h-5 theme-accent-text"></i>
+        <button id="musicPlayerToggle" type="button" onclick="toggleMusicPlayback()" title="Pausar música" aria-label="Pausar música" class="hidden theme-card p-3 rounded-full shadow-lg hover:scale-105 transition-transform items-center justify-center cursor-pointer">
+            <i id="musicPauseIcon" data-lucide="pause" class="w-5 h-5 theme-accent-text"></i>
+            <i id="musicPlayIcon" data-lucide="play" class="hidden w-5 h-5 theme-accent-text"></i>
         </button>
         <button id="themePreviewToggle" type="button" onclick="toggleThemePreview()" aria-controls="themePreviewPanel" aria-expanded="false" class="hidden theme-card px-4 py-2.5 rounded-full shadow-lg hover:scale-105 transition-transform items-center gap-2 text-sm font-semibold cursor-pointer">
             <i data-lucide="palette" class="w-4 h-4 theme-accent-text"></i>
@@ -156,17 +223,8 @@
         </button>
     </nav>
 
-    <aside id="musicPlayerPanel" aria-labelledby="musicPlayerTitle" class="hidden fixed top-16 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-5rem)] overflow-y-auto rounded-2xl theme-card p-4 shadow-2xl">
-        <div class="flex items-center justify-between mb-2">
-            <h2 id="musicPlayerTitle" class="font-semibold">Música para acompañar</h2>
-            <button type="button" onclick="toggleMusicPlayer()" class="rounded-lg p-1 theme-secondary-text hover:text-white" aria-label="Cerrar reproductor de música">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-        </div>
-        <p class="theme-secondary-text text-xs mb-3">Se intentará iniciar la canción al abrir la invitación. Si el navegador bloquea el autoplay, comenzará con el primer toque o clic en la invitación.</p>
-        <audio id="musicAudio" src="cancion.mp3" preload="auto" loop controls aria-label="Reproductor de canción de la invitación" class="w-full"></audio>
-        <p id="musicPlayerStatus" class="text-center text-xs theme-secondary-text mt-2" role="status"></p>
-    </aside>
+    <audio id="musicAudio" src="cancion.mp3" preload="auto" loop aria-label="Canción de la invitación" class="hidden"></audio>
+    <p id="musicPlayerStatus" class="sr-only" role="status" aria-live="polite"></p>
 
     <aside id="themePreviewPanel" class="hidden fixed top-16 right-4 z-50 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-stone-900/95 text-stone-100 border border-stone-700 p-4 shadow-2xl">
         <div class="flex items-center justify-between mb-2">
@@ -633,15 +691,23 @@
             musicAudio.addEventListener('error', showMusicPlayerError);
             musicAudio.addEventListener('play', () => {
                 document.getElementById('musicPlayerStatus').textContent = 'Reproduciendo la canción.';
+                updateMusicToggle();
             });
             musicAudio.addEventListener('pause', () => {
                 if (!musicAudio.ended) {
                     document.getElementById('musicPlayerStatus').textContent = 'Canción pausada.';
                 }
+                updateMusicToggle();
             });
-            playMusic();
-            document.addEventListener('click', startMusicAfterInteraction);
-            document.addEventListener('keydown', startMusicAfterInteraction);
+            const entryCoverImage = document.getElementById('entryCoverImage');
+            const showCoverSetupNote = () => {
+                document.getElementById('entryCoverSetupNote').classList.remove('hidden');
+            };
+            entryCoverImage.addEventListener('error', showCoverSetupNote);
+            if (entryCoverImage.complete && entryCoverImage.naturalWidth === 0) {
+                showCoverSetupNote();
+            }
+            document.getElementById('enterInvitationButton').addEventListener('click', enterInvitation);
             startCountdown();
 
             // Lanzar confeti sutil de bienvenida
@@ -738,8 +804,6 @@
             const toggle = document.getElementById('themePreviewToggle');
             const isOpening = panel.classList.contains('hidden');
             if (isOpening) {
-                document.getElementById('musicPlayerPanel').classList.add('hidden');
-                document.getElementById('musicPlayerToggle').setAttribute('aria-expanded', 'false');
                 panel.classList.remove('hidden');
             } else {
                 panel.classList.add('hidden');
@@ -747,19 +811,28 @@
             toggle.setAttribute('aria-expanded', String(!panel.classList.contains('hidden')));
         }
 
-        function toggleMusicPlayer() {
-            const panel = document.getElementById('musicPlayerPanel');
-            const toggle = document.getElementById('musicPlayerToggle');
-            const isOpening = panel.classList.contains('hidden');
-            if (isOpening) {
-                document.getElementById('themePreviewPanel').classList.add('hidden');
-                document.getElementById('themePreviewToggle').setAttribute('aria-expanded', 'false');
-                panel.classList.remove('hidden');
+        function enterInvitation() {
+            const entryScreen = document.getElementById('entryScreen');
+            if (entryScreen.classList.contains('entry-screen--leaving')) return;
+
+            document.body.classList.remove('entry-locked');
+            document.getElementById('quickControls').classList.remove('hidden');
+            document.getElementById('quickControls').classList.add('flex');
+            entryScreen.setAttribute('aria-hidden', 'true');
+            entryScreen.classList.add('entry-screen--leaving');
+            playMusic();
+            setTimeout(() => {
+                entryScreen.hidden = true;
+            }, 650);
+        }
+
+        function toggleMusicPlayback() {
+            const audio = document.getElementById('musicAudio');
+            if (audio.paused) {
                 playMusic();
             } else {
-                panel.classList.add('hidden');
+                audio.pause();
             }
-            toggle.setAttribute('aria-expanded', String(!panel.classList.contains('hidden')));
         }
 
         // Refleja eventData en la invitación y actualiza los detalles del evento.
@@ -802,6 +875,19 @@
             const toggle = document.getElementById('musicPlayerToggle');
             toggle.classList.remove('hidden');
             toggle.classList.add('flex');
+            updateMusicToggle();
+        }
+
+        function updateMusicToggle() {
+            const audio = document.getElementById('musicAudio');
+            const paused = audio.paused;
+            document.getElementById('musicPauseIcon').classList.toggle('hidden', paused);
+            document.getElementById('musicPlayIcon').classList.toggle('hidden', !paused);
+            document.getElementById('musicPlayerToggle').setAttribute(
+                'aria-label',
+                paused ? 'Reanudar música' : 'Pausar música'
+            );
+            document.getElementById('musicPlayerToggle').title = paused ? 'Reanudar música' : 'Pausar música';
         }
 
         function playMusic() {
@@ -813,7 +899,7 @@
                     status.textContent = 'Reproduciendo la canción.';
                 }).catch(error => {
                     if (error.name === 'NotAllowedError') {
-                        status.textContent = 'El navegador bloqueó el inicio automático. Toca o haz clic en la invitación para escuchar.';
+                        status.textContent = 'No se pudo iniciar la canción. Usa el botón de música para reintentar.';
                         return;
                     }
 
@@ -823,14 +909,6 @@
             } catch (error) {
                 console.error('No se pudo iniciar el reproductor de música.', error);
                 status.textContent = 'No se pudo reproducir la canción. Comprueba el archivo de audio.';
-            }
-        }
-
-        function startMusicAfterInteraction() {
-            document.removeEventListener('click', startMusicAfterInteraction);
-            document.removeEventListener('keydown', startMusicAfterInteraction);
-            if (document.getElementById('musicAudio').paused) {
-                playMusic();
             }
         }
 
