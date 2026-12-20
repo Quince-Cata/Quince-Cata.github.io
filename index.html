@@ -5,7 +5,7 @@
         GUIA RAPIDA PARA EDITAR:
         - Los datos iniciales del cumpleaños se cambian en el objeto eventData, en el script del final.
         - La canción de la invitación es cancion.mp3 en la raíz del sitio; para cambiarla, reemplaza ese archivo manteniendo el nombre.
-          Se intenta iniciar automáticamente, pero algunos navegadores requieren que el invitado toque Música y luego Play.
+          Se intenta iniciar automáticamente; si el navegador lo bloquea, comenzará con el primer toque o clic en la invitación.
         - Para abrir herramientas de prueba, agrega ?dev=1 a la URL.
         - Para guardar confirmaciones, configura RSVP_WEB_APP_URL con la URL desplegada de Code.gs.
         - Los colores se definen en themes; los textos fijos están en el HTML.
@@ -159,7 +159,7 @@
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
         </div>
-        <p class="theme-secondary-text text-xs mb-3">Se intentará iniciar la canción al abrir la invitación. Si el navegador bloquea el autoplay, toca Música y luego Play.</p>
+        <p class="theme-secondary-text text-xs mb-3">Se intentará iniciar la canción al abrir la invitación. Si el navegador bloquea el autoplay, comenzará con el primer toque o clic en la invitación.</p>
         <audio id="musicAudio" src="cancion.mp3" preload="auto" loop controls aria-label="Reproductor de canción de la invitación" class="w-full"></audio>
         <p id="musicPlayerStatus" class="text-center text-xs theme-secondary-text mt-2" role="status"></p>
     </aside>
@@ -621,6 +621,8 @@
                 }
             });
             playMusic();
+            document.addEventListener('click', startMusicAfterInteraction);
+            document.addEventListener('keydown', startMusicAfterInteraction);
             startCountdown();
 
             // Lanzar confeti sutil de bienvenida
@@ -792,7 +794,7 @@
                     status.textContent = 'Reproduciendo la canción.';
                 }).catch(error => {
                     if (error.name === 'NotAllowedError') {
-                        status.textContent = 'El navegador bloqueó el inicio automático. Toca Play para escuchar.';
+                        status.textContent = 'El navegador bloqueó el inicio automático. Toca o haz clic en la invitación para escuchar.';
                         return;
                     }
 
@@ -802,6 +804,14 @@
             } catch (error) {
                 console.error('No se pudo iniciar el reproductor de música.', error);
                 status.textContent = 'No se pudo reproducir la canción. Comprueba el archivo de audio.';
+            }
+        }
+
+        function startMusicAfterInteraction() {
+            document.removeEventListener('click', startMusicAfterInteraction);
+            document.removeEventListener('keydown', startMusicAfterInteraction);
+            if (document.getElementById('musicAudio').paused) {
+                playMusic();
             }
         }
 
