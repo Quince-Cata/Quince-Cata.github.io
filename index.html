@@ -6,10 +6,12 @@
         - Los datos iniciales del cumpleaños se cambian en el objeto eventData, en el script del final.
         - La canción de la invitación es cancion.mp3 en la raíz del sitio; para cambiarla, reemplaza ese archivo manteniendo el nombre.
           Se intenta iniciar automáticamente; si el navegador lo bloquea, comenzará con el primer toque o clic en la invitación.
+        - Las fotos se reciben en una carpeta privada de Drive mediante el formulario de Apps Script.
         - Para abrir herramientas de prueba, agrega ?dev=1 a la URL.
         - Para guardar confirmaciones, configura RSVP_WEB_APP_URL con la URL desplegada de Code.gs.
         - Los colores se definen en themes; los textos fijos están en el HTML.
         - Los estilos usan Tailwind y las funciones visuales requieren conexión para cargar las librerías externas.
+        prueba
     -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -276,6 +278,18 @@
                 <i data-lucide="calendar-plus" class="w-4 h-4"></i>
                 Agendar en mi Calendario (.ics)
             </button>
+        </section>
+
+        <section class="theme-card rounded-3xl p-6 sm:p-8 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-black/20 border theme-border mx-auto flex items-center justify-center theme-accent-text">
+                <i data-lucide="image-plus" class="w-6 h-6"></i>
+            </div>
+            <h2 class="font-serif font-bold text-2xl">Compartí tus fotos</h2>
+            <p class="theme-secondary-text text-sm max-w-lg mx-auto">Subí tus fotos de la celebración. Solo la organización podrá verlas y guardarlas en el álbum privado.</p>
+            <a id="photoUploadLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl theme-btn-primary font-bold text-sm shadow-lg">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                Agregar fotos
+            </a>
         </section>
 
         <!-- 5. Formulario RSVP: las respuestas se guardan mediante el endpoint de Google Apps Script configurado. -->
@@ -611,6 +625,9 @@
             const previewTheme = initializeThemePreview();
             setTheme(previewTheme || eventData.theme);
             renderInvitation();
+            const photoUploadUrl = new URL(RSVP_WEB_APP_URL);
+            photoUploadUrl.searchParams.set('page', 'photos');
+            document.getElementById('photoUploadLink').href = photoUploadUrl.toString();
             renderMusicPlayer();
             const musicAudio = document.getElementById('musicAudio');
             musicAudio.addEventListener('error', showMusicPlayerError);

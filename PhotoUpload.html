@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="only light">
+    <title>Compartí tus fotos</title>
+    <style>
+        :root {
+            color-scheme: only light;
+            font-family: Arial, sans-serif;
+            color: #4c0519;
+            background: #fff1f2;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px;
+            box-sizing: border-box;
+            display: grid;
+            place-items: center;
+        }
+
+        main {
+            width: min(100%, 520px);
+            padding: 28px;
+            box-sizing: border-box;
+            border: 1px solid rgba(225, 29, 72, 0.2);
+            border-radius: 24px;
+            background: #ffffff;
+            box-shadow: 0 16px 40px rgba(76, 5, 25, 0.12);
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-family: Georgia, serif;
+            font-size: 30px;
+        }
+
+        p {
+            line-height: 1.5;
+        }
+
+        .secondary {
+            color: #881337;
+        }
+
+        label {
+            display: block;
+            margin: 20px 0 8px;
+            font-weight: 700;
+        }
+
+        input[type="file"] {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid rgba(225, 29, 72, 0.35);
+            border-radius: 12px;
+            background: #fff8f8;
+            color: #4c0519;
+        }
+
+        ul {
+            padding-left: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 16px;
+            padding: 14px;
+            border: 0;
+            border-radius: 14px;
+            background: #e11d48;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
+
+        #uploadStatus {
+            min-height: 1.5em;
+            font-size: 14px;
+        }
+
+        #uploadStatus[data-error="true"],
+        .error {
+            color: #be123c;
+        }
+
+        .honeypot {
+            position: absolute;
+            left: -10000px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 14px;
+            }
+
+            main {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Compartí tus fotos</h1>
+        <p class="secondary">Las fotos se guardan en una carpeta privada y solo la organización podrá verlas. No necesitás iniciar sesión. Cualquiera que tenga este enlace puede enviar fotos, pero no ver el álbum.</p>
+        <p class="secondary">Podés seleccionar hasta <?= maxPhotos ?> imágenes, de <?= maxPhotoSizeMb ?> MB como máximo cada una.</p>
+
+        <? if (uploadReady) { ?>
+        <form id="photoUploadForm" data-upload-token="<?= uploadToken ?>" onsubmit="handlePhotoUpload(event)">
+            <label for="photoFiles">Seleccioná tus fotos</label>
+            <input id="photoFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif" multiple required>
+            <ul id="selectedPhotos" aria-live="polite"></ul>
+            <div class="honeypot" aria-hidden="true">
+                <label for="website">No completar este campo</label>
+                <input id="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <button id="uploadButton" type="submit">Subir fotos</button>
+            <p id="uploadStatus" role="status" aria-live="polite"></p>
+        </form>
+        <? } else { ?>
+        <p class="error" role="status">La organización todavía no configuró la carpeta privada para recibir fotos. Intentá nuevamente más tarde.</p>
+        <? } ?>
+    </main>
+
+    <script>
+        const MAX_PHOTOS = <?= maxPhotos ?>;
+        const MAX_PHOTO_BYTES = <?= maxPhotoBytes ?>;
+        const ALLOWED_IMAGE_TYPES = new Set([
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'image/gif',
+            'image/heic',
+            'image/heif'
+        ]);
+        const photoForm = document.getElementById('photoUploadForm');
+        const photoInput = document.getElementById('photoFiles');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const selectedPhotos = document.getElementById('selectedPhotos');
+        const completedPhotos = new Set();
+
+        if (photoInput) {
+            photoInput.addEventListener('change', () => {
+                completedPhotos.clear();
+                renderSelectedPhotos();
+                validateSelectedPhotos();
+            });
+        }
+
+        function validateSelectedPhotos() {
+            const files = Array.from(photoInput.files || []);
+            if (files.length > MAX_PHOTOS) {
+                return `Podés subir como máximo ${MAX_PHOTOS} fotos por vez.`;
+            }
+
+            for (const file of files) {
+                if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+                    return `El archivo "${file.name}" no tiene un formato de imagen compatible.`;
+                }
+                if (file.size > MAX_PHOTO_BYTES) {
+                    return `La foto "${file.name}" supera el máximo de ${formatSize(MAX_PHOTO_BYTES)}.`;
+                }
+            }
+            return '';
+        }
+
+        function renderSelectedPhotos() {
+            selectedPhotos.replaceChildren();
+            Array.from(photoInput.files || []).forEach(file => {
+                const item = document.createElement('li');
+                item.textContent = `${file.name} (${formatSize(file.size)})`;
+                selectedPhotos.appendChild(item);
+            });
+        }
+
+        function formatSize(bytes) {
+            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function handlePhotoUpload(event) {
+            event.preventDefault();
+            const files = Array.from(photoInput.files || []);
+            const validationError = validateSelectedPhotos();
+            if (validationError) {
+                setUploadStatus(validationError, true);
+                return;
+            }
+            if (files.length === 0) {
+                setUploadStatus('Seleccioná al menos una foto.', true);
+                return;
+            }
+
+            const button = document.getElementById('uploadButton');
+            button.disabled = true;
+            photoInput.disabled = true;
+            setUploadStatus('Preparando las fotos...');
+
+            uploadSelectedPhotos(files)
+                .then(() => {
+                    setUploadStatus(`Listo: se subieron ${completedPhotos.size} fotos.`);
+                })
+                .catch(error => {
+                    console.error('No se pudieron subir las fotos.', error);
+                    setUploadStatus(error.message || 'No se pudieron subir las fotos. Intentá nuevamente.', true);
+                })
+                .finally(() => {
+                    button.disabled = false;
+                    photoInput.disabled = false;
+                });
+        }
+
+        async function uploadSelectedPhotos(files) {
+            const token = photoForm.dataset.uploadToken;
+            const website = document.getElementById('website').value;
+            for (let index = 0; index < files.length; index += 1) {
+                if (completedPhotos.has(index)) continue;
+                const file = files[index];
+                setUploadStatus(`Subiendo foto ${index + 1} de ${files.length}...`);
+                const photo = {
+                    name: file.name,
+                    mimeType: file.type,
+                    base64: await readFileAsBase64(file)
+                };
+                await savePhoto(photo, token, website);
+                completedPhotos.add(index);
+            }
+        }
+
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const dataUrl = String(reader.result || '');
+                    const separator = dataUrl.indexOf(',');
+                    if (separator < 0) {
+                        reject(new Error(`No se pudo leer "${file.name}".`));
+                        return;
+                    }
+                    resolve(dataUrl.slice(separator + 1));
+                };
+                reader.onerror = () => reject(new Error(`No se pudo leer "${file.name}".`));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function savePhoto(photo, token, website) {
+            return new Promise((resolve, reject) => {
+                google.script.run
+                    .withSuccessHandler(resolve)
+                    .withFailureHandler(error => reject(new Error(error.message || 'El servidor no pudo guardar la foto.')))
+                    .uploadPhoto(photo, token, website);
+            });
+        }
+
+        function setUploadStatus(message, isError = false) {
+            uploadStatus.textContent = message;
+            uploadStatus.dataset.error = String(isError);
+        }
+    </script>
+</body>
+</html>
