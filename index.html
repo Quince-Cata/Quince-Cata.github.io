@@ -230,7 +230,7 @@
             </button>
         </div>
     </section>
-    <output id="pageVersion" class="fixed bottom-3 left-3 z-[110] rounded-md border border-white/30 bg-black/65 px-2.5 py-1.5 font-mono text-[10px] tracking-wide text-white/90 pointer-events-none" aria-label="Versión de la página">12d20a</output>
+    <output id="pageVersion" class="fixed bottom-3 left-3 z-[110] rounded-md border border-white/30 bg-black/65 px-2.5 py-1.5 font-mono text-[10px] tracking-wide text-white/90 pointer-events-none" aria-label="Versión de la página">12d22b</output>
 
     <!-- Barra Superior Flotante (Controles rápidos) -->
     <nav id="quickControls" class="hidden fixed top-4 right-4 z-40 items-center gap-2">
@@ -345,8 +345,8 @@
                 </div>
                 <h3 class="font-serif font-bold text-xl">Dress Code</h3>
                 <div class="space-y-1">
-                    <p id="displayDressCode" class="font-semibold text-base">Elegante Sport</p>
-                    <p class="theme-secondary-text text-sm">¡Ven cómodo para bailar!</p>
+                    <p id="displayDressCode" class="font-semibold text-base">Elegante</p>
+                    <p class="theme-secondary-text text-sm">Evitar color Lila</p>
                 </div>
             </div>
         </section>
@@ -355,7 +355,7 @@
         <section class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <button onclick="downloadICS()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl theme-btn-outline font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer">
                 <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-                Agendar en mi Calendario (.ics)
+                Agendar en mi Calendario
             </button>
         </section>
 
@@ -363,8 +363,8 @@
             <div class="w-12 h-12 rounded-2xl bg-white/80 border theme-border mx-auto flex items-center justify-center theme-accent-text">
                 <i data-lucide="image-plus" class="w-6 h-6"></i>
             </div>
-            <h2 class="font-serif font-bold text-2xl">Compartí tus fotos</h2>
-            <p class="theme-secondary-text text-sm max-w-lg mx-auto">Subí tus fotos de la celebración. Solo la organización podrá verlas y guardarlas en el álbum privado.</p>
+            <h2 class="font-serif font-bold text-2xl">Subí tus fotos</h2>
+            <p class="theme-secondary-text text-sm max-w-lg mx-auto">Compartí tus fotos conmigo para que podamos recordar cada momento de esta noche tan especial.  </p>
             <a id="photoUploadLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl theme-btn-primary font-bold text-sm shadow-lg">
                 <i data-lucide="upload" class="w-4 h-4"></i>
                 Agregar fotos
@@ -376,8 +376,8 @@
             <div class="text-center max-w-lg mx-auto mb-8 space-y-2">
                 <!-- <span class="text-xs font-bold uppercase tracking-widest theme-accent-text">RSVP</span> -->
                 <h2 class="font-serif font-bold text-3xl sm:text-4xl">Confirma tu Asistencia</h2>
-                <p class="theme-secondary-text text-sm">Por favor confírmanos antes del evento para organizar todo a la perfección.</p>
-                <p class="theme-secondary-text text-xs">La organización utilizará tu cédula y respuesta para planificar el evento.</p>
+                <p class="theme-secondary-text text-sm">Por favor confirmar asistencia antes del 15 de enero</p>
+                <p class="theme-secondary-text text-xs">Presentar cedula física obligatoriamente.</p>
             </div>
 
             <!-- Formulario -->
@@ -417,13 +417,13 @@
                 <!-- Campos condicionales si asiste -->
                 <div id="attendingDetails" class="space-y-5 transition-all">
                     <div>
-                        <label class="block text-sm font-medium mb-2">¿Vas a ir en bus? *</label>
+                        <label class="block text-sm font-medium mb-2">¿Vas a ir en omnibus? *</label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <label class="cursor-pointer">
                                 <input type="radio" name="bus" value="yes" required class="peer choice-input sr-only">
                                 <div class="choice-card p-3.5 rounded-2xl border theme-border bg-black/15 flex items-center justify-center gap-2 font-semibold text-sm transition-all">
                                     <i data-lucide="check-circle-2" class="w-4 h-4 theme-accent-text"></i>
-                                    Sí, voy en bus
+                                    Sí, voy en omnibus
                                 </div>
                             </label>
                             <label class="cursor-pointer">
@@ -436,7 +436,7 @@
                         </div>
                     </div>
                     <div>
-                        <label for="dietary" class="block text-sm font-medium mb-1.5">Restricción alimentaria (Opcional)</label>
+                        <label for="dietary" class="block text-sm font-medium mb-1.5">Restricción alimentaria</label>
                         <input type="text" id="dietary" maxlength="300" placeholder="Ej. Vegetariano, Sin TACC..." class="form-field w-full rounded-2xl px-4 py-3 border theme-border focus:outline-none">
                     </div>
 
@@ -447,7 +447,7 @@
                 </div>
 
                 <div>
-                    <label for="guestMessage" class="block text-sm font-medium mb-1.5">Mensaje para el cumpleañero/a (Opcional)</label>
+                    <label for="guestMessage" class="block text-sm font-medium mb-1.5">Mensaje para el cumpleañera</label>
                     <textarea id="guestMessage" rows="2" maxlength="1000" placeholder="¡Feliz cumple! Nos vemos pronto..." class="form-field w-full rounded-2xl px-4 py-3 border theme-border focus:outline-none"></textarea>
                 </div>
 
