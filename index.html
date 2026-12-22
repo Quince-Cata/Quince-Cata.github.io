@@ -171,6 +171,20 @@
             opacity: 1;
         }
 
+        .form-field:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--glow-color);
+        }
+
+        .choice-input:checked + .choice-card {
+            border-color: var(--accent);
+            background-color: var(--glow-color);
+        }
+
+        .theme-preview-option--selected {
+            box-shadow: 0 0 0 2px var(--accent);
+        }
+
         /* Animación flotante sutil */
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
@@ -272,19 +286,19 @@
                 <h2 class="text-xs font-bold uppercase tracking-widest theme-secondary-text">Falta muy poco para brindar</h2>
             </div>
             <div id="countdownGrid" class="grid grid-cols-4 gap-2 sm:gap-4 text-center">
-                <div class="p-3 sm:p-4 rounded-2xl bg-black/20 border theme-border">
+                <div class="p-3 sm:p-4 rounded-2xl bg-white/80 border theme-border">
                     <span id="cd-days" class="block font-serif font-bold text-3xl sm:text-5xl theme-accent-text">00</span>
                     <span class="text-[11px] sm:text-xs uppercase tracking-wider theme-secondary-text mt-1 block">Días</span>
                 </div>
-                <div class="p-3 sm:p-4 rounded-2xl bg-black/20 border theme-border">
+                <div class="p-3 sm:p-4 rounded-2xl bg-white/80 border theme-border">
                     <span id="cd-hours" class="block font-serif font-bold text-3xl sm:text-5xl theme-accent-text">00</span>
                     <span class="text-[11px] sm:text-xs uppercase tracking-wider theme-secondary-text mt-1 block">Horas</span>
                 </div>
-                <div class="p-3 sm:p-4 rounded-2xl bg-black/20 border theme-border">
+                <div class="p-3 sm:p-4 rounded-2xl bg-white/80 border theme-border">
                     <span id="cd-minutes" class="block font-serif font-bold text-3xl sm:text-5xl theme-accent-text">00</span>
                     <span class="text-[11px] sm:text-xs uppercase tracking-wider theme-secondary-text mt-1 block">Min</span>
                 </div>
-                <div class="p-3 sm:p-4 rounded-2xl bg-black/20 border theme-border">
+                <div class="p-3 sm:p-4 rounded-2xl bg-white/80 border theme-border">
                     <span id="cd-seconds" class="block font-serif font-bold text-3xl sm:text-5xl theme-accent-text">00</span>
                     <span class="text-[11px] sm:text-xs uppercase tracking-wider theme-secondary-text mt-1 block">Seg</span>
                 </div>
@@ -298,7 +312,7 @@
         <section aria-label="Detalles del evento" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             <!-- Fecha y Hora -->
             <div class="theme-card rounded-3xl p-6 flex flex-col items-center text-center space-y-3">
-                <div class="w-12 h-12 rounded-2xl bg-black/20 border theme-border flex items-center justify-center theme-accent-text">
+                <div class="w-12 h-12 rounded-2xl bg-white/0 border theme-border flex items-center justify-center theme-accent-text">
                     <i data-lucide="calendar-heart" class="w-6 h-6"></i>
                 </div>
                 <h3 class="font-serif font-bold text-xl">Cuándo</h3>
@@ -310,7 +324,7 @@
 
             <!-- Ubicación -->
             <div class="theme-card rounded-3xl p-6 flex flex-col items-center text-center space-y-3">
-                <div class="w-12 h-12 rounded-2xl bg-black/20 border theme-border flex items-center justify-center theme-accent-text">
+                <div class="w-12 h-12 rounded-2xl bg-white/80 border theme-border flex items-center justify-center theme-accent-text">
                     <i data-lucide="map-pin" class="w-6 h-6"></i>
                 </div>
                 <h3 class="font-serif font-bold text-xl">Dónde</h3>
@@ -326,7 +340,7 @@
 
             <!-- Dress Code -->
             <div class="theme-card rounded-3xl p-6 flex flex-col items-center text-center space-y-3">
-                <div class="w-12 h-12 rounded-2xl bg-black/20 border theme-border flex items-center justify-center theme-accent-text">
+                <div class="w-12 h-12 rounded-2xl bg-white/80 border theme-border flex items-center justify-center theme-accent-text">
                     <i data-lucide="shirt" class="w-6 h-6"></i>
                 </div>
                 <h3 class="font-serif font-bold text-xl">Dress Code</h3>
@@ -346,7 +360,7 @@
         </section>
 
         <section class="theme-card rounded-3xl p-6 sm:p-8 text-center space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-black/20 border theme-border mx-auto flex items-center justify-center theme-accent-text">
+            <div class="w-12 h-12 rounded-2xl bg-white/80 border theme-border mx-auto flex items-center justify-center theme-accent-text">
                 <i data-lucide="image-plus" class="w-6 h-6"></i>
             </div>
             <h2 class="font-serif font-bold text-2xl">Compartí tus fotos</h2>
@@ -371,11 +385,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="guestName" class="block text-sm font-medium mb-1.5">Tu Nombre y Apellido *</label>
-                        <input type="text" id="guestName" required maxlength="120" placeholder="Ej. Martín Gómez" class="form-field w-full rounded-2xl px-4 py-3 border theme-border focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all">
+                        <input type="text" id="guestName" required maxlength="120" placeholder="Ej. Martín Gómez" class="form-field w-full rounded-2xl px-4 py-3 border theme-border focus:outline-none transition-all">
                     </div>
                     <div>
                         <label for="guestId" class="block text-sm font-medium mb-1.5">Cédula de Identidad *</label>
-                        <input type="text" id="guestId" required maxlength="20" autocomplete="off" placeholder="Ej. 12345678" class="form-field w-full rounded-2xl px-4 py-3 border theme-border focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all">
+                        <input type="text" id="guestId" required maxlength="20" autocomplete="off" placeholder="Ej. 12345678" class="form-field w-full rounded-2xl px-4 py-3 border theme-border focus:outline-none transition-all">
                     </div>
                 </div>
 
@@ -384,15 +398,15 @@
                     <label class="block text-sm font-medium mb-2">¿Podrás acompañarnos? *</label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <label class="cursor-pointer">
-                            <input type="radio" name="attendance" value="yes" checked onchange="toggleGuestsField(true)" class="peer sr-only">
-                            <div class="p-3.5 rounded-2xl border theme-border bg-black/15 peer-checked:border-amber-400 peer-checked:bg-amber-400/15 flex items-center justify-center gap-2 font-semibold text-sm transition-all">
+                            <input type="radio" name="attendance" value="yes" checked onchange="toggleGuestsField(true)" class="peer choice-input sr-only">
+                            <div class="choice-card p-3.5 rounded-2xl border theme-border bg-black/15 flex items-center justify-center gap-2 font-semibold text-sm transition-all">
                                 <i data-lucide="check-circle-2" class="w-4 h-4 theme-accent-text"></i>
                                 ¡Sí, allí estaré!
                             </div>
                         </label>
                         <label class="cursor-pointer">
-                            <input type="radio" name="attendance" value="no" onchange="toggleGuestsField(false)" class="peer sr-only">
-                            <div class="p-3.5 rounded-2xl border theme-border bg-black/15 peer-checked:border-stone-400 peer-checked:bg-stone-500/20 flex items-center justify-center gap-2 font-semibold text-sm transition-all">
+                            <input type="radio" name="attendance" value="no" onchange="toggleGuestsField(false)" class="peer choice-input sr-only">
+                            <div class="choice-card p-3.5 rounded-2xl border theme-border bg-black/15 flex items-center justify-center gap-2 font-semibold text-sm transition-all">
                                 <i data-lucide="x-circle" class="w-4 h-4 theme-secondary-text"></i>
                                 No podré asistir
                             </div>
@@ -406,15 +420,15 @@
                         <label class="block text-sm font-medium mb-2">¿Vas a ir en bus? *</label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <label class="cursor-pointer">
-                                <input type="radio" name="bus" value="yes" required class="peer sr-only">
-                                <div class="p-3.5 rounded-2xl border theme-border bg-black/15 peer-checked:border-amber-400 peer-checked:bg-amber-400/15 flex items-center justify-center gap-2 font-semibold text-sm transition-all">
+                                <input type="radio" name="bus" value="yes" required class="peer choice-input sr-only">
+                                <div class="choice-card p-3.5 rounded-2xl border theme-border bg-black/15 flex items-center justify-center gap-2 font-semibold text-sm transition-all">
                                     <i data-lucide="check-circle-2" class="w-4 h-4 theme-accent-text"></i>
                                     Sí, voy en bus
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="bus" value="no" class="peer sr-only">
-                                <div class="p-3.5 rounded-2xl border theme-border bg-black/15 peer-checked:border-stone-400 peer-checked:bg-stone-500/20 flex items-center justify-center gap-2 font-semibold text-sm transition-all">
+                                <input type="radio" name="bus" value="no" class="peer choice-input sr-only">
+                                <div class="choice-card p-3.5 rounded-2xl border theme-border bg-black/15 flex items-center justify-center gap-2 font-semibold text-sm transition-all">
                                     <i data-lucide="x-circle" class="w-4 h-4 theme-secondary-text"></i>
                                     No, voy por mi cuenta
                                 </div>
@@ -460,7 +474,7 @@
                 <p id="successBody" class="theme-secondary-text text-sm sm:text-base leading-relaxed">
                     Muchas gracias por confirmar. ¡Nos vemos muy pronto para celebrar!
                 </p>
-                <div id="successSummaryCard" class="p-4 rounded-2xl bg-black/20 border theme-border text-left text-xs space-y-1.5 theme-secondary-text">
+                <div id="successSummaryCard" class="p-4 rounded-2xl bg-white/80 border theme-border text-left text-xs space-y-1.5 theme-secondary-text">
                     <!-- Resumen dinámico -->
                 </div>
                 <button onclick="resetRsvp()" class="text-xs font-semibold theme-accent-text hover:underline pt-2 cursor-pointer">
@@ -547,9 +561,9 @@
             tag: '¡Estás Invitado a Celebrar!',
             name: 'Catarina',
             message: 'Hay momentos en la vida que merecen ser celebrados a lo grande, y no sería lo mismo sin ti. Ven a brindar, bailar y compartir una noche inolvidable.',
-            dateTime: '2027-02-05T22:00',
-            placeName: 'Lugar de la fiesta',
-            address: 'Dirrecion del lugar',
+            dateTime: '2027-02-05T21:00',
+            placeName: 'Estancia El Cangüé',
+            address: '',
             mapUrl: 'https://maps.app.goo.gl/vj2D37K6iygHzaiB7',
             dressCode: 'Elegante Sport'
         };
@@ -634,7 +648,7 @@
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.dataset.previewTheme = themeKey;
-                button.className = 'w-full flex items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-left text-sm hover:bg-stone-800 transition-colors';
+                button.className = 'theme-preview-option w-full flex items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-left text-sm hover:bg-stone-800 transition-colors';
 
                 const swatch = document.createElement('span');
                 swatch.className = 'h-3 w-3 rounded-full shrink-0';
@@ -670,8 +684,7 @@
         function updateThemePreviewSelection(themeKey) {
             document.querySelectorAll('[data-preview-theme]').forEach(button => {
                 const selected = button.dataset.previewTheme === themeKey;
-                button.classList.toggle('ring-2', selected);
-                button.classList.toggle('ring-amber-400', selected);
+                button.classList.toggle('theme-preview-option--selected', selected);
             });
         }
 
