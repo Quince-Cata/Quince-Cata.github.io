@@ -351,6 +351,29 @@
             </div>
         </section>
 
+        <section aria-label="Información adicional" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            <article class="theme-card rounded-3xl p-6 flex flex-col items-center text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-white/80 border theme-border flex items-center justify-center theme-accent-text">
+                    <i data-lucide="landmark" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-serif font-bold text-xl">Datos para transferir</h3>
+                <p id="displayTransferInfo" class="theme-secondary-text text-sm whitespace-pre-line">Agregar aquí los datos de la cuenta para transferencias.</p>
+            </article>
+
+            <article class="theme-card rounded-3xl p-6 flex flex-col items-center text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-white/80 border theme-border flex items-center justify-center theme-accent-text">
+                    <i data-lucide="bus" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-serif font-bold text-xl">Omnibus contratado</h3>
+                <p id="displayBusDepartureTime" class="theme-secondary-text text-sm">Hora de salida a confirmar</p>
+                <p id="displayBusDeparturePoint" class="font-semibold text-base">Punto de partida a confirmar</p>
+                <a id="displayBusDepartureMapLink" href="https://maps.google.com" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider theme-accent-text hover:underline pt-1">
+                    <span>Cómo llegar</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+            </article>
+        </section>
+
         <!-- 4. Acción rápida: descarga un archivo .ics para importar el evento en un calendario. -->
         <section class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <button onclick="downloadICS()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl theme-btn-outline font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer">
@@ -561,11 +584,15 @@
             tag: '¡Estás Invitado a Celebrar!',
             name: 'Catarina',
             message: 'Hay momentos en la vida que merecen ser celebrados a lo grande, y no sería lo mismo sin ti. Ven a brindar, bailar y compartir una noche inolvidable.',
-            dateTime: '2027-02-05T21:00',
+            dateTime: '2027-02-05T20:30',
             placeName: 'Estancia El Cangüé',
             address: '',
             mapUrl: 'https://maps.app.goo.gl/vj2D37K6iygHzaiB7',
-            dressCode: 'Elegante Sport'
+            dressCode: 'Elegante Sport',
+            transferInfo: 'Catarina Coiro. 20471371 Prex',
+            busDepartureTime: '20:00',
+            busDeparturePoint: 'Plaza Jose Pedro Varela',
+            busDepartureMapUrl: 'https://maps.app.goo.gl/XdVQ3jtYqmJZeGx67'
         };
 
         let countdownInterval = null;
@@ -750,11 +777,18 @@
             // Lugar y enlace Maps
             document.getElementById('displayPlaceName').textContent = eventData.placeName;
             document.getElementById('displayAddress').textContent = eventData.address;
+            document.getElementById('displayTransferInfo').textContent = eventData.transferInfo;
+            document.getElementById('displayBusDepartureTime').textContent = eventData.busDepartureTime;
+            document.getElementById('displayBusDeparturePoint').textContent = eventData.busDeparturePoint;
 
             const mapHref = eventData.mapUrl
                 ? eventData.mapUrl
                 : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(eventData.placeName + ' ' + eventData.address)}`;
             document.getElementById('displayMapLink').href = mapHref;
+            const busDepartureMapHref = eventData.busDepartureMapUrl
+                ? eventData.busDepartureMapUrl
+                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(eventData.busDeparturePoint)}`;
+            document.getElementById('displayBusDepartureMapLink').href = busDepartureMapHref;
 
             // Dress code
             document.getElementById('displayDressCode').textContent = eventData.dressCode;
