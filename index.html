@@ -362,7 +362,7 @@
                 <div class="w-12 h-12 rounded-2xl bg-white/80 border theme-border flex items-center justify-center theme-accent-text">
                     <i data-lucide="landmark" class="w-6 h-6"></i>
                 </div>
-                <h3 class="font-serif font-bold text-xl">Datos para transferir</h3>
+                <h3 class="font-serif font-bold text-xl">Colectivo</h3>
                 <p id="displayTransferInfo" class="theme-secondary-text text-sm whitespace-pre-line">Agregar aquí los datos de la cuenta para transferencias.</p>
             </article>
 
@@ -536,6 +536,45 @@
         // --- 1. CONFIGURACIÓN DE TEMAS ---
         // Colores para cada apariencia. Cambia eventData.theme para elegir uno de estos temas.
         const themes = {
+            sunset_glow: {
+                '--bg-main': '#fff7ed',
+                '--bg-card': 'rgba(255, 255, 255, 0.88)',
+                '--bg-card-solid': '#ffffff',
+                '--text-primary': '#431407',
+                '--text-secondary': '#9a3412',
+                '--accent': '#ea580c',
+                '--accent-hover': '#c2410c',
+                '--accent-text': '#ffffff',
+                '--border-color': 'rgba(234, 88, 12, 0.22)',
+                '--glow-color': 'rgba(251, 146, 60, 0.28)',
+                confettiColors: ['#fb923c', '#f472b6', '#fde047', '#fb7185']
+            },
+            sunset_dusk: {
+                '--bg-main': '#1b0b18',
+                '--bg-card': 'rgba(48, 19, 41, 0.82)',
+                '--bg-card-solid': '#301329',
+                '--text-primary': '#fff1f5',
+                '--text-secondary': '#fbcfe8',
+                '--accent': '#fb7185',
+                '--accent-hover': '#f43f5e',
+                '--accent-text': '#1b0b18',
+                '--border-color': 'rgba(251, 113, 133, 0.3)',
+                '--glow-color': 'rgba(251, 146, 60, 0.22)',
+                confettiColors: ['#fb7185', '#fb923c', '#e879f9', '#fde68a']
+            },
+            sunset_horizon: {
+                '--bg-main': '#17110d',
+                '--bg-card': 'rgba(41, 30, 23, 0.8)',
+                '--bg-card-solid': '#291e17',
+                '--text-primary': '#fefce8',
+                '--text-secondary': '#fed7aa',
+                '--accent': '#f59e0b',
+                '--accent-hover': '#d97706',
+                '--accent-text': '#17110d',
+                '--border-color': 'rgba(245, 158, 11, 0.28)',
+                '--glow-color': 'rgba(244, 114, 182, 0.18)',
+                confettiColors: ['#f59e0b', '#fb923c', '#f472b6', '#fef08a']
+            },
             lilac: {
                 '--bg-main': '#f6f2fc',
                 '--bg-card': 'rgba(255, 255, 255, 0.88)',
@@ -580,7 +619,10 @@
         const themeLabels = {
             pastel: 'Pastel',
             lilac: 'Lila claro',
-            porcelain: 'Porcelana'
+            porcelain: 'Porcelana',
+            sunset_glow: 'Atardecer claro',
+            sunset_dusk: 'Crepúsculo',
+            sunset_horizon: 'Horizonte dorado'
             
         };
 

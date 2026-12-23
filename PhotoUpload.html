@@ -118,8 +118,8 @@
 <body>
     <main>
         <h1>Compartí tus fotos</h1>
-        <p class="secondary">Las fotos se guardan en una carpeta privada y solo la organización podrá verlas. No necesitás iniciar sesión. Cualquiera que tenga este enlace puede enviar fotos, pero no ver el álbum.</p>
-        <p class="secondary">Podés seleccionar hasta <?= maxPhotos ?> imágenes, de <?= maxPhotoSizeMb ?> MB como máximo cada una.</p>
+        <p class="secondary">Subí tus fotos para la cumplañera. No necesitás iniciar sesión.</p>
+        <p class="secondary">Elegí hasta <?= maxPhotos ?> imágenes de <?= maxPhotoSizeMb ?> MB.</p>
 
         <? if (uploadReady) { ?>
         <form id="photoUploadForm" data-upload-token="<?= uploadToken ?>" onsubmit="handlePhotoUpload(event)">
