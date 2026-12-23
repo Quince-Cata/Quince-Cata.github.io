@@ -236,10 +236,14 @@
             </button>
         </div>
     </section>
-    <output id="pageVersion" class="fixed bottom-3 left-3 z-[110] rounded-md border border-white/30 bg-black/65 px-2.5 py-1.5 font-mono text-[10px] tracking-wide text-white/90 pointer-events-none" aria-label="Versión de la página">12d22c</output>
+    <output id="pageVersion" class="hidden fixed bottom-3 left-3 z-[110] rounded-md border border-white/30 bg-black/65 px-2.5 py-1.5 font-mono text-[10px] tracking-wide text-white/90 pointer-events-none" aria-label="Versión de la página">12d22c</output>
 
     <!-- Barra Superior Flotante (Controles rápidos) -->
     <nav id="quickControls" class="hidden fixed top-4 right-4 z-40 items-center gap-2">
+        <a href="/" title="Ir a la invitación original" aria-label="Ir a la invitación original" class="theme-card inline-flex items-center gap-1.5 px-3 py-2.5 rounded-full shadow-lg hover:scale-105 transition-transform text-xs font-semibold">
+            <i data-lucide="arrow-left" class="w-4 h-4 theme-accent-text"></i>
+            <span>Original</span>
+        </a>
         <button id="musicPlayerToggle" type="button" onclick="toggleMusicPlayback()" title="Pausar música" aria-label="Pausar música" class="hidden theme-card p-3 rounded-full shadow-lg hover:scale-105 transition-transform items-center justify-center cursor-pointer">
             <i id="musicPauseIcon" data-lucide="pause" class="w-5 h-5 theme-accent-text"></i>
             <i id="musicPlayIcon" data-lucide="play" class="hidden w-5 h-5 theme-accent-text"></i>
@@ -678,6 +682,7 @@
             const params = new URLSearchParams(window.location.search);
             if (params.get('dev') !== '1') return '';
 
+            document.getElementById('pageVersion').classList.remove('hidden');
             const toggle = document.getElementById('themePreviewToggle');
             toggle.classList.remove('hidden');
             toggle.classList.add('flex');

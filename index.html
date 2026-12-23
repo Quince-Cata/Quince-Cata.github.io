@@ -236,7 +236,7 @@
             </button>
         </div>
     </section>
-    <output id="pageVersion" class="fixed bottom-3 left-3 z-[110] rounded-md border border-white/30 bg-black/65 px-2.5 py-1.5 font-mono text-[10px] tracking-wide text-white/90 pointer-events-none" aria-label="Versión de la página">12d22c</output>
+    <output id="pageVersion" class="hidden fixed bottom-3 left-3 z-[110] rounded-md border border-white/30 bg-black/65 px-2.5 py-1.5 font-mono text-[10px] tracking-wide text-white/90 pointer-events-none" aria-label="Versión de la página">12d22c</output>
 
     <!-- Barra Superior Flotante (Controles rápidos) -->
     <nav id="quickControls" class="hidden fixed top-4 right-4 z-40 items-center gap-2">
@@ -720,6 +720,7 @@
             const params = new URLSearchParams(window.location.search);
             if (params.get('dev') !== '1') return '';
 
+            document.getElementById('pageVersion').classList.remove('hidden');
             const toggle = document.getElementById('themePreviewToggle');
             toggle.classList.remove('hidden');
             toggle.classList.add('flex');
