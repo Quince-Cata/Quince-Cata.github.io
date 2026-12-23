@@ -98,6 +98,12 @@
             object-fit: cover;
         }
 
+        @media (max-width: 640px) {
+            .entry-cover-image {
+                object-position: 25% center;
+            }
+        }
+
         .entry-cover-shade {
             background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 30%, rgba(0, 0, 0, 0.72) 100%);
         }
@@ -230,7 +236,7 @@
             </button>
         </div>
     </section>
-    <output id="pageVersion" class="fixed bottom-3 left-3 z-[110] rounded-md border border-white/30 bg-black/65 px-2.5 py-1.5 font-mono text-[10px] tracking-wide text-white/90 pointer-events-none" aria-label="Versión de la página">12d22b</output>
+    <output id="pageVersion" class="fixed bottom-3 left-3 z-[110] rounded-md border border-white/30 bg-black/65 px-2.5 py-1.5 font-mono text-[10px] tracking-wide text-white/90 pointer-events-none" aria-label="Versión de la página">12d22c</output>
 
     <!-- Barra Superior Flotante (Controles rápidos) -->
     <nav id="quickControls" class="hidden fixed top-4 right-4 z-40 items-center gap-2">
@@ -381,7 +387,7 @@
 
         <!-- 4. Acción rápida: descarga un archivo .ics para importar el evento en un calendario. -->
         <section class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-            <button onclick="downloadICS()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl theme-btn-outline font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <button onclick="downloadICS()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl theme-btn-primary font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer">
                 <i data-lucide="calendar-plus" class="w-4 h-4"></i>
                 Agendar en mi Calendario
             </button>
@@ -513,7 +519,7 @@
 
         <!-- Footer -->
         <footer class="text-center theme-secondary-text text-xs pt-4">
-            <p>Hecho con cariño para celebrar un día inolvidable ✨</p>
+            <p>Hola! ✨</p>
         </footer>
     </main>
 
@@ -592,7 +598,7 @@
             dateTime: '2027-02-05T20:30',
             placeName: 'Estancia El Cangüé',
             address: '',
-            mapUrl: 'https://maps.app.goo.gl/vj2D37K6iygHzaiB7',
+            mapUrl: 'https://maps.app.goo.gl/iNEvYX6Kzsbw8cRh6',
             dressCode: 'Formal',
             transferInfo: 'Catarina Coiro. 20471371 Prex',
             busDepartureTime: '20:00',
