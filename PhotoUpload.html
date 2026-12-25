@@ -16,7 +16,9 @@
         body {
             margin: 0;
             min-height: 100vh;
-            padding: 24px;
+            min-height: 100dvh;
+            width: 100%;
+            padding: clamp(12px, 4vw, 24px);
             box-sizing: border-box;
             display: grid;
             place-items: center;
@@ -24,7 +26,8 @@
 
         main {
             width: min(100%, 520px);
-            padding: 28px;
+            max-width: 100%;
+            padding: clamp(18px, 6vw, 28px);
             box-sizing: border-box;
             border: 1px solid rgba(225, 29, 72, 0.2);
             border-radius: 24px;
@@ -35,11 +38,13 @@
         h1 {
             margin: 0 0 12px;
             font-family: Georgia, serif;
-            font-size: 30px;
+            font-size: clamp(24px, 7vw, 30px);
+            overflow-wrap: anywhere;
         }
 
         p {
             line-height: 1.5;
+            overflow-wrap: anywhere;
         }
 
         .secondary {
@@ -55,12 +60,15 @@
         input[type="file"] {
             display: block;
             width: 100%;
-            padding: 12px;
+            min-width: 0;
+            max-width: 100%;
+            padding: 10px 8px;
             box-sizing: border-box;
             border: 1px solid rgba(225, 29, 72, 0.35);
             border-radius: 12px;
             background: #fff8f8;
             color: #4c0519;
+            font-size: 14px;
         }
 
         ul {
@@ -70,8 +78,10 @@
 
         button {
             width: 100%;
+            max-width: 100%;
             margin-top: 16px;
             padding: 14px;
+            box-sizing: border-box;
             border: 0;
             border-radius: 14px;
             background: #e11d48;
@@ -106,11 +116,11 @@
 
         @media (max-width: 480px) {
             body {
-                padding: 14px;
+                padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
             }
 
             main {
-                padding: 22px;
+                border-radius: 20px;
             }
         }
     </style>
