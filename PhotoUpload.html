@@ -114,12 +114,14 @@
             overflow: hidden;
         }
 
-        @media (max-width: 480px) {
+        @media (max-width: 600px), (max-device-width: 600px) {
             body {
                 padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
             }
 
             main {
+                width: 100%;
+                max-width: none;
                 border-radius: 20px;
             }
         }
