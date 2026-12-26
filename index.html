@@ -81,6 +81,16 @@
             transition: opacity 0.65s ease;
         }
 
+        .entry-screen::before {
+            content: "";
+            position: absolute;
+            inset: -24px;
+            z-index: 0;
+            background: url("portada.jpg") center / cover no-repeat;
+            filter: blur(18px) brightness(0.65);
+            transform: scale(1.05);
+        }
+
         .entry-screen--leaving {
             opacity: 0;
             pointer-events: none;
@@ -89,6 +99,7 @@
         .entry-cover-image,
         .entry-cover-shade {
             position: absolute;
+            z-index: 1;
             pointer-events: none;
         }
 
@@ -110,6 +121,7 @@
 
         .entry-cover-content {
             position: absolute;
+            z-index: 2;
             right: 1.5rem;
             bottom: max(2rem, env(safe-area-inset-bottom));
             left: 1.5rem;
