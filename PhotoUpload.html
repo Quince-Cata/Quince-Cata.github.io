@@ -114,15 +114,50 @@
             overflow: hidden;
         }
 
-        @media (max-width: 600px), (max-device-width: 600px) {
+        @media (max-width: 600px), (max-device-width: 600px), (pointer: coarse) and (max-width: 1024px) {
             body {
                 padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+                place-items: start center;
             }
 
             main {
                 width: 100%;
                 max-width: none;
-                border-radius: 20px;
+                padding: 40px 20px;
+                border-radius: 40px;
+            }
+
+            h1 {
+                font-size: clamp(36px, 12vw, 68px);
+            }
+
+            p,
+            label {
+                font-size: clamp(24px, 9vw, 36px);
+            }
+
+            label {
+                margin-top: 48px;
+            }
+
+            input[type="file"] {
+                padding: 20px 10px;
+                font-size: clamp(18px, 5vw, 24px);
+            }
+
+            input[type="file"]::file-selector-button {
+                padding: 12px;
+                font-size: clamp(16px, 5vw, 24px);
+            }
+
+            button {
+                min-height: 112px;
+                margin-top: 32px;
+                font-size: clamp(26px, 9vw, 36px);
+            }
+
+            #uploadStatus {
+                font-size: clamp(22px, 8vw, 32px);
             }
         }
     </style>
