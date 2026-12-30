@@ -695,6 +695,8 @@
         };
 
         let countdownInterval = null;
+        let automaticThemeEnabled = true;
+        let themePreferenceQuery = null;
 
         // --- 3. INICIALIZACIÓN ---
         // Prepara iconos y datos; carga valores del enlace si existen y dibuja la invitación al abrir la página.
@@ -711,7 +713,15 @@
                 initialTheme = 'emerald_night';
             }
 
+            if (loadedFromUrl.explicitTheme || previewTheme) {
+                automaticThemeEnabled = false;
+            }
+
+            const lightTheme = initialTheme === 'emerald_night'
+                ? (eventData.theme === 'emerald_night' ? 'lilac' : eventData.theme)
+                : initialTheme;
             setTheme(initialTheme);
+            initializeAutomaticTheme(lightTheme);
             renderInvitation();
             const photoUploadUrl = new URL(RSVP_WEB_APP_URL);
             photoUploadUrl.searchParams.set('page', 'photos');
@@ -757,6 +767,22 @@
                 console.warn('No se pudieron leer los parámetros de la URL, usando valores por defecto.');
             }
             return result;
+        }
+
+        function initializeAutomaticTheme(lightTheme) {
+            if (!automaticThemeEnabled) return;
+
+            themePreferenceQuery = window.matchMedia('(prefers-color-scheme: dark)');
+            const applySystemTheme = (event) => {
+                if (!automaticThemeEnabled) return;
+                setTheme(event.matches ? 'emerald_night' : lightTheme);
+            };
+
+            if (typeof themePreferenceQuery.addEventListener === 'function') {
+                themePreferenceQuery.addEventListener('change', applySystemTheme);
+            } else if (typeof themePreferenceQuery.addListener === 'function') {
+                themePreferenceQuery.addListener(applySystemTheme);
+            }
         }
 
         // --- 4. TEMA Y ACTUALIZACIÓN DE LA INVITACIÓN ---
@@ -819,6 +845,7 @@
 
         function selectPreviewTheme(themeKey) {
             if (!themes[themeKey]) return;
+            automaticThemeEnabled = false;
             setTheme(themeKey);
 
             const params = new URLSearchParams(window.location.search);
