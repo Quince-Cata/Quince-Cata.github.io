@@ -537,6 +537,10 @@
                 <p id="successBody" class="theme-secondary-text text-sm sm:text-base leading-relaxed">
                     Muchas gracias por confirmar. ¡Nos vemos muy pronto para celebrar!
                 </p>
+                <button id="successCalendarButton" type="button" onclick="downloadICS()" class="hidden mx-auto px-6 py-3.5 rounded-2xl bg-white text-gray-900 hover:bg-gray-100 border border-gray-200 shadow-md font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    Agendar en mi Calendario
+                </button>
                 <div id="successSummaryCard" class="p-4 rounded-2xl bg-white/0 border theme-border text-left text-xs space-y-1.5 theme-secondary-text">
                     <!-- Resumen dinámico -->
                 </div>
@@ -1205,6 +1209,10 @@
 
             form.classList.add('hidden');
             successBox.classList.remove('hidden');
+            document.getElementById('successCalendarButton').classList.toggle(
+                'hidden',
+                data.attendance !== 'yes'
+            );
 
             if (data.attendance === 'yes') {
                 document.getElementById('successTitle').textContent = `¡Qué alegría, ${data.guestName}!`;
