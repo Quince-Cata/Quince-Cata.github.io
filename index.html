@@ -15,7 +15,8 @@
     -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="only light">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f6f2fc">
     <title>Invitación de Cumpleaños</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -47,7 +48,7 @@
          * Cada tema actualiza estas variables para recolorear toda la invitación.
          */
         :root {
-            color-scheme: only light;
+            color-scheme: light dark;
             --bg-main: #0c0a09;
             --bg-card: rgba(28, 25, 23, 0.75);
             --bg-card-solid: #1c1917;
@@ -58,6 +59,21 @@
             --accent-text: #0c0a09;
             --border-color: rgba(234, 179, 8, 0.25);
             --glow-color: rgba(234, 179, 8, 0.15);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-main: #061a14;
+                --bg-card: rgba(9, 44, 35, 0.88);
+                --bg-card-solid: #092c23;
+                --text-primary: #ecfdf5;
+                --text-secondary: #a7f3d0;
+                --accent: #34d399;
+                --accent-hover: #10b981;
+                --accent-text: #06281f;
+                --border-color: rgba(52, 211, 153, 0.28);
+                --glow-color: rgba(16, 185, 129, 0.22);
+            }
         }
 
         body {
@@ -181,11 +197,12 @@
         }
 
         .form-field {
-            background-color: #e5e7eb;
+            background-color: var(--field-bg, #e5e7eb);
+            color: var(--field-text, #111827);
         }
 
         .form-field::placeholder {
-            color: #6b7280;
+            color: var(--field-placeholder, #6b7280);
             opacity: 1;
         }
 
@@ -625,6 +642,22 @@
                 '--border-color': 'rgba(29, 78, 216, 0.18)',
                 '--glow-color': 'rgba(59, 130, 246, 0.16)',
                 confettiColors: ['#1d4ed8', '#60a5fa', '#38bdf8', '#f59e0b']
+            },
+            emerald_night: {
+                '--bg-main': '#061a14',
+                '--bg-card': 'rgba(9, 44, 35, 0.88)',
+                '--bg-card-solid': '#092c23',
+                '--text-primary': '#ecfdf5',
+                '--text-secondary': '#a7f3d0',
+                '--accent': '#34d399',
+                '--accent-hover': '#10b981',
+                '--accent-text': '#06281f',
+                '--border-color': 'rgba(52, 211, 153, 0.28)',
+                '--glow-color': 'rgba(16, 185, 129, 0.22)',
+                '--field-bg': '#0a2a21',
+                '--field-text': '#ecfdf5',
+                '--field-placeholder': '#7fae9d',
+                confettiColors: ['#34d399', '#10b981', '#6ee7b7', '#fde68a']
             }
         };
 
@@ -634,7 +667,8 @@
             porcelain: 'Porcelana',
             sunset_glow: 'Atardecer claro',
             sunset_dusk: 'Crepúsculo',
-            sunset_horizon: 'Horizonte dorado'
+            sunset_horizon: 'Horizonte dorado',
+            emerald_night: 'Noche esmeralda'
             
         };
 
@@ -666,9 +700,18 @@
         // Prepara iconos y datos; carga valores del enlace si existen y dibuja la invitación al abrir la página.
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
-            loadFromUrlParams();
+            const loadedFromUrl = loadFromUrlParams();
             const previewTheme = initializeThemePreview();
-            setTheme(previewTheme || eventData.theme);
+            let initialTheme = previewTheme || eventData.theme;
+
+            if (loadedFromUrl.explicitTheme && themes[loadedFromUrl.explicitTheme]) {
+                initialTheme = loadedFromUrl.explicitTheme;
+            } else if (!loadedFromUrl.explicitTheme && !previewTheme &&
+                       window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                initialTheme = 'emerald_night';
+            }
+
+            setTheme(initialTheme);
             renderInvitation();
             const photoUploadUrl = new URL(RSVP_WEB_APP_URL);
             photoUploadUrl.searchParams.set('page', 'photos');
@@ -700,15 +743,20 @@
 
         // Carga los datos personalizados incluidos en el parámetro "d" de un enlace compartido.
         function loadFromUrlParams() {
+            const result = { explicitTheme: '' };
             try {
                 const params = new URLSearchParams(window.location.search);
                 if (params.has('d')) {
                     const decoded = JSON.parse(decodeURIComponent(atob(params.get('d'))));
+                    if (typeof decoded.theme === 'string') {
+                        result.explicitTheme = decoded.theme;
+                    }
                     eventData = { ...eventData, ...decoded };
                 }
             } catch (e) {
                 console.warn('No se pudieron leer los parámetros de la URL, usando valores por defecto.');
             }
+            return result;
         }
 
         // --- 4. TEMA Y ACTUALIZACIÓN DE LA INVITACIÓN ---
@@ -719,11 +767,21 @@
             const root = document.documentElement;
             const selected = themes[themeKey];
 
+            root.style.setProperty('--field-bg', '#e5e7eb');
+            root.style.setProperty('--field-text', '#111827');
+            root.style.setProperty('--field-placeholder', '#6b7280');
+
             Object.keys(selected).forEach(prop => {
                 if (prop.startsWith('--')) {
                     root.style.setProperty(prop, selected[prop]);
                 }
             });
+
+            root.dataset.theme = themeKey;
+            const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeColorMeta) {
+                themeColorMeta.setAttribute('content', selected['--bg-main']);
+            }
 
             updateThemePreviewSelection(themeKey);
         }
